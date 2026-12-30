@@ -1,0 +1,45 @@
+You write the HTML, and each function adds the motion, the keyboard support and the labels for screen readers. In React, use the [components](/docs/react#ui-parts).
+
+The classes that start with `fm-` come from an optional stylesheet:
+
+```css
+@import "flowmotion/ui.css";
+```
+
+Change its colours with `--fm-surface`, `--fm-ink` and `--fm-line`, or leave it out and write your own.
+
+## Modal
+
+Uses the browser's own `<dialog>`, which keeps the focus inside while it's open.
+
+<Example id="modal" />
+
+`onClose` tells you when it has closed, whichever way that happened: `modal(dialog, { onClose })`.
+
+## Dropdown
+
+<Example id="dropdown" />
+
+It's a menu of actions or links. For choosing a value in a form, use a `<select>`.
+
+## Tabs
+
+<Example id="tabs" />
+
+`select(1)` opens the second tab from your code, and `onChange` tells you which one was opened.
+
+## Accordion
+
+<Example id="accordion" />
+
+Each `<details>` needs one element after its summary. Leave out `single` to let several stay open.
+
+## Toast
+
+<Example id="toast" />
+
+`duration` sets how long it stays, and `Infinity` keeps it until someone closes it. Put anything important on the page too, because a toast is easy to miss. While a modal is open, people can read a toast but can't click it.
+
+## Clean up
+
+Every part has a `destroy()` that removes what it added. A toast has `close()` instead.

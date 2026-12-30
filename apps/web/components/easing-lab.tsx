@@ -1,11 +1,10 @@
 "use client";
 
-import { createPlayer, createSequence, cubicBezier, spring, type Transition } from "@flowmotion/core";
-import { useState } from "react";
-import type { Control, Options } from "@/lib/demos";
-import { Choice, Controls } from "./controls";
+import { animate, cubicBezier, spring, type Options as Timing } from "flowmotion";
+import { useRef, useState } from "react";
+import { buttonStyle } from "./button-style";
 import { CodeFrame } from "./code-frame";
-import { PlayButton, Stage } from "./stage";
+import { Choice, type Control, Controls, type Options } from "./controls";
 
 const range = (name: string, label: string, min: number, max: number, step: number, value: number, unit?: string): Control => ({
   kind: "range", name, label, min, max, step, value, ...(unit && { unit }),
@@ -45,7 +44,7 @@ type Kind = keyof typeof kinds;
 
 function build(kind: Kind, options: Options) {
   const o = options as Record<string, number>;
-  let transition: Transition;
+  let timing: Timing;
   let at: (time: number) => number;
   let duration: number;
   let code: string;
@@ -53,39 +52,39 @@ function build(kind: Kind, options: Options) {
   if (kind === "spring") {
     const settings = { stiffness: o.stiffness!, damping: o.damping!, mass: o.mass! };
     const solved = spring(0, 1, 0, settings);
-    transition = { spring: settings };
+    timing = { spring: settings };
     at = (time) => solved.at(time).value;
     duration = solved.duration;
-    code = `s.to("box", { x: 200 }, {\n  spring: {\n    stiffness: ${o.stiffness},\n    damping: ${o.damping},\n    mass: ${o.mass},\n  },\n});`;
+    code = `animate("#box", { x: 200 }, {\n  spring: {\n    stiffness: ${o.stiffness},\n    damping: ${o.damping},\n    mass: ${o.mass},\n  },\n});`;
   } else {
     const points = [o.x1!, o.y1!, o.x2!, o.y2!] as const;
     const ease = cubicBezier(...points);
-    transition = { duration: o.duration!, ease };
+    timing = { duration: o.duration!, ease };
     at = (time) => ease(time / o.duration!);
     duration = o.duration!;
-    code = `import { cubicBezier } from "@flowmotion/core";\n\ns.to("box", { x: 200 }, {\n  duration: ${o.duration},\n  ease: cubicBezier(${points.join(", ")}),\n});`;
+    code = `import { animate, cubicBezier } from "flowmotion";\n\nanimate("#box", { x: 200 }, {\n  duration: ${o.duration},\n  ease: cubicBezier(${points.join(", ")}),\n});`;
   }
 
-  const sequence = createSequence({
-    nodes: { box: { values: { at: 0 } } },
-    steps: [{ at: 0, name: "Move", run: (s) => s.to("box", { at: 1 }, transition) }],
-  });
-  return { player: createPlayer({ ...sequence, startAt: duration * 0.3 }), at, duration, code };
+  return { timing, at, duration, code };
 }
 
-const html = `<div class="track"><div class="runner" data-flow-node="box"></div></div>`;
 const first = kinds.spring.presets.Default!;
 
 export function EasingLab() {
   const [lab, setLab] = useState(() => ({ kind: "spring" as Kind, options: first, ...build("spring", first) }));
-  const { kind, options, player, at, duration, code } = lab;
+  const runner = useRef<HTMLDivElement>(null);
+  const { kind, options, timing, at, duration, code } = lab;
   const { controls, presets } = kinds[kind];
   const preset = Object.keys(presets).find((name) => JSON.stringify(presets[name]) === JSON.stringify(options)) ?? "";
 
+  function play(timing: Timing) {
+    const box = runner.current!;
+    animate(box, { x: [0, box.parentElement!.clientWidth - box.offsetWidth] }, timing);
+  }
+
   function show(kind: Kind, options: Options) {
     const made = build(kind, options);
-    made.player.seek(0);
-    made.player.play();
+    play(made.timing);
     setLab({ kind, options, ...made });
   }
 
@@ -93,9 +92,11 @@ export function EasingLab() {
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
       <div>
         <Curve at={at} duration={duration} />
-        <Stage player={player} html={html} />
+        <div className="bg-stage px-4 py-6 text-stage-ink">
+          <div className="border-b-3 border-current"><div ref={runner} className="runner" /></div>
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <PlayButton player={player} />
+          <button type="button" data-needs-js onClick={() => play(timing)} className={buttonStyle}>Play</button>
           <p className="font-semibold tabular-nums">
             {kind === "spring" ? "Settles in" : "Takes"} {Math.round(duration).toLocaleString("en")} ms
           </p>
@@ -128,7 +129,6 @@ export function EasingLab() {
 const WIDTH = 600;
 const HEIGHT = 300;
 
-/** The curve sits right above the tape and shares its time axis, so the tape's head reads it. */
 function Curve({ at, duration }: { at: (time: number) => number; duration: number }) {
   const values = Array.from({ length: 201 }, (_, i) => at((duration * i) / 200));
   const top = Math.max(1.1, ...values) + 0.05;
@@ -137,7 +137,7 @@ function Curve({ at, duration }: { at: (time: number) => number; duration: numbe
   const path = values.map((value, i) => `${i ? "L" : "M"}${(WIDTH * i) / 200} ${y(value)}`).join("");
   const peak = Math.max(...values);
   return (
-    <div className="border-3 border-b-0 border-box bg-tape px-[9px] text-tape-ink">
+    <div className="border-3 border-box bg-tape text-tape-ink">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"

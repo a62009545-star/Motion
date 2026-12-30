@@ -1,0 +1,71 @@
+## Effects
+
+| In | Out | What it does |
+| --- | --- | --- |
+| `fadeIn` | `fadeOut` | Changes only the opacity |
+| `slideIn` | `slideOut` | Fades and moves from a side |
+| `popIn` | `popOut` | Fades and grows |
+| `blurIn` | `blurOut` | Fades and comes into focus |
+| `shake` | | Moves side to side, to say no |
+
+They take the same options as [`animate`](/docs/animate#timing). `slideIn` also takes `from` and `distance`, and `slideOut` takes `to` and `distance`:
+
+```ts
+import { slideIn, slideOut } from "flowmotion";
+
+slideIn(".receipt", { from: "left", distance: 100 });
+slideOut(".note", { to: "right", delay: 2000 });
+```
+
+An effect that goes out leaves the element on the page, only invisible. Remove it when it's done:
+
+```ts
+import { fadeOut } from "flowmotion";
+
+const note = document.querySelector(".note")!;
+await fadeOut(note).finished;
+note.remove();
+```
+
+## Hover and press
+
+`hover` also works for people who move with the keyboard. `press` works with a mouse, a finger, Enter and Space.
+
+<Example id="hover" />
+
+You can use both on one element. When the press ends, it goes back to the hover.
+
+## Scroll
+
+`reveal` hides elements and brings each one in when it scrolls into view.
+
+<Example id="reveal" />
+
+`effect` can be `"fade"`, `"slide"`, `"pop"`, `"blur"`, or your own start values:
+
+```ts
+import { reveal } from "flowmotion";
+
+reveal(".shelf li", { effect: { x: -80, rotate: -10, opacity: 0 }, amount: 0.5 });
+```
+
+`amount` is how much of an element must show first. Without JavaScript nothing is hidden, so the page can still be read.
+
+To do something else at that moment, use `inView`:
+
+```ts
+import { inView } from "flowmotion";
+
+inView(".receipt", (element) => element.classList.add("seen"));
+```
+
+## Stop listening
+
+`hover`, `press`, `reveal` and `inView` give you a function that removes them:
+
+```ts
+import { hover } from "flowmotion";
+
+const stop = hover(".lift", { y: -10 });
+stop();
+```

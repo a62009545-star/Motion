@@ -2,17 +2,19 @@
 
 The first version. Nothing has been published to npm yet, so names and options may still change.
 
-### @flowmotion/core
+### flowmotion
 
-- Event logs that accept late events, and save to and load from JSON.
-- Scenes that turn events into states, packets and moving values.
-- A player that can play, pause, jump, change speed, run backwards and follow events live.
-- Pace, which limits the gap between two events on screen and keeps the original times.
-- Easing curves, and springs that keep their speed when interrupted.
-- Hand-written sequences, and stagger.
-- Drawing to HTML, with reduced motion and a pause when out of view.
+- `animate` moves any element, with a curve or a spring, and takes over from a move that's still running.
+- `timeline` joins moves that you can play, pause, reverse and seek.
+- Effects: `fadeIn`, `slideIn`, `popIn`, `blurIn`, `shake`, and a matching way out for the first four.
+- Triggers: `hover`, `press`, `inView` and `reveal`.
+- `stagger`, easing curves and `cubicBezier`.
+- A calmer version for people who ask for reduced motion.
 
-### @flowmotion/react
+### flowmotion/ui
 
-- `usePlayer` and `usePlayerValue`.
-- `Flow`, `FlowNode`, `FlowLabel`, `FlowLink` and `FlowTimeline`.
+- `modal`, `dropdown`, `tabs`, `accordion` and `toast`, with optional CSS.
+
+### flowmotion/react
+
+- `Animate`, `useMotion`, `Modal`, `Dropdown`, `Tabs` and `Accordion`.

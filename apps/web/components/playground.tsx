@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { previewPage } from "@/lib/preview";
 import { type Draft, pack, unpack } from "@/lib/share";
 import { CopyButton } from "./copy-button";
-import { buttonStyle } from "./stage";
+import { buttonStyle } from "./button-style";
 
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
@@ -20,7 +20,7 @@ type Source = Draft & { example: string; shared: boolean };
 let engine: Promise<string> | undefined;
 function loadEngine() {
   engine ??= fetch("/flowmotion.js").then((response) => {
-    if (!response.ok) throw new Error("The engine didn't load. Check your connection and run it again.");
+    if (!response.ok) throw new Error("The library didn't load. Check your connection and run it again.");
     return response.text();
   });
   engine.catch(() => (engine = undefined));
@@ -37,6 +37,8 @@ export function Playground({ examples, css }: { examples: PlaygroundExample[]; c
   const [source, setSource] = useState<Source>();
   const [draft, setDraft] = useState<Draft>({ code: "", html: "" });
   const [file, setFile] = useState<"code" | "html">("code");
+  /** The HTML editor loads the first time it's opened. */
+  const [htmlOpened, setHtmlOpened] = useState(false);
   const [page, setPage] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -139,7 +141,10 @@ export function Playground({ examples, css }: { examples: PlaygroundExample[]; c
                 key={name}
                 type="button"
                 aria-pressed={file === name}
-                onClick={() => setFile(name)}
+                onClick={() => {
+                  setFile(name);
+                  if (name === "html") setHtmlOpened(true);
+                }}
                 className="tap px-4 font-semibold focus-visible:-outline-offset-6 aria-pressed:bg-tape aria-pressed:text-tape-ink"
               >
                 {name === "code" ? "TypeScript" : "HTML"}
@@ -149,7 +154,7 @@ export function Playground({ examples, css }: { examples: PlaygroundExample[]; c
           {source &&
             (["code", "html"] as const).map((name) => (
               <div key={name} hidden={file !== name} className="min-h-0 flex-1">
-                <Draftable source={source} name={name} onChange={(text) => setDraft((old) => ({ ...old, [name]: text }))} />
+                {(name === "code" || htmlOpened) && <Draftable source={source} name={name} onChange={(text) => setDraft((old) => ({ ...old, [name]: text }))} />}
               </div>
             ))}
         </div>
@@ -169,8 +174,7 @@ export function Playground({ examples, css }: { examples: PlaygroundExample[]; c
         </div>
       </div>
       <p className="mt-4 max-w-[42em] text-ink-soft" data-needs-js>
-        The preview updates as you type. Export your player as <code className="font-mono text-[0.9em]">player</code> to
-        get a timeline under it. A link holds your code itself, so nothing is saved on a server.
+        The preview updates as you type. It runs plain HTML and TypeScript, not React. A link holds your code itself, so nothing is saved on a server.
       </p>
       <noscript>
         <p className="bg-tape p-5 text-tape-ink">The playground needs JavaScript. You can read every example&apos;s code on the examples page.</p>

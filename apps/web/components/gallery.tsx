@@ -1,12 +1,12 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import { type Topic, topics } from "@/lib/demos";
+import { type Topic, topics } from "@/lib/examples";
 import { Choice } from "./controls";
 
-export function Gallery({ items }: { items: { id: string; topics: readonly Topic[]; content: ReactNode }[] }) {
+export function Gallery({ items }: { items: { id: string; topic: Topic; content: ReactNode }[] }) {
   const [topic, setTopic] = useState("All");
-  const matches = (item: { topics: readonly Topic[] }) => topic === "All" || item.topics.some((name) => name === topic);
+  const matches = (item: { topic: Topic }) => topic === "All" || item.topic === topic;
   const count = items.filter(matches).length;
   return (
     <>

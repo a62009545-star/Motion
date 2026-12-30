@@ -2,8 +2,6 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ReactElement } from "react";
 import { CodeBlock } from "@/components/code";
 import { Example } from "@/components/example";
-import { ExampleFile } from "@/components/example-file";
-import { ReactQuickStart } from "@/components/react-quick-start";
 import { Tabs } from "@/components/tabs";
 
 function Pre({ children }: ComponentProps<"pre">) {
@@ -19,6 +17,6 @@ function Table(props: ComponentProps<"table">) {
   );
 }
 
-const components: MDXComponents = { pre: Pre, table: Table, Example, ExampleFile, ReactQuickStart, Tabs };
+const components: MDXComponents = { pre: Pre, table: Table, Example, Tabs };
 
 export const useMDXComponents = (): MDXComponents => components;

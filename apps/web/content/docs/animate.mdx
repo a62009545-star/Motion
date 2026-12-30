@@ -1,0 +1,101 @@
+## What to move
+
+The first part is a CSS selector, an element, or a list of elements. If nothing matches, nothing happens.
+
+```ts
+import { animate } from "flowmotion";
+
+animate(".inbox li", { opacity: 0.5 });
+animate(document.querySelector(".receipt"), { scale: 1.1 });
+```
+
+## Where to
+
+| Name | Meaning |
+| --- | --- |
+| `x`, `y` | Pixels right and down |
+| `scale` | Size, where 1 is normal |
+| `rotate` | Degrees |
+| `blur` | Pixels of blur |
+| `opacity` | 0 to 1 |
+| Any CSS property | Such as `backgroundColor`, `width` or `"--my-variable"` |
+
+One value starts from where the element is now. A list goes through each value in turn, so its first value is the start:
+
+```ts
+import { animate } from "flowmotion";
+
+animate(".receipt", { x: 200 });
+animate(".receipt", { opacity: [0, 1] });
+animate(".receipt", { y: [0, -30, 0], backgroundColor: "#ffe0d1" });
+```
+
+For CSS properties, the start and end need the same shape. `"10px"` to `"40px"` moves smoothly. `"10px"` to `"50%"` works too, because the browser turns both into pixels. Values that can't be blended, such as `display`, change halfway.
+
+## Timing
+
+Times are in milliseconds.
+
+```ts
+import { animate, cubicBezier, easeInOut } from "flowmotion";
+
+animate(".receipt", { x: 200 }, { duration: 600, delay: 100, ease: easeInOut });
+animate(".tick", { scale: 1.2 }, { ease: cubicBezier(0.3, 0, 0, 1) });
+```
+
+You can repeat a move too. `alternate` goes back and forth.
+
+```ts
+import { animate } from "flowmotion";
+
+animate(".tick", { scale: 1.2 }, { repeat: 3, alternate: true });
+```
+
+`repeat: Infinity` never stops by itself. If it plays for more than five seconds, give people a way to pause it.
+
+## Springs
+
+A spring has no fixed length. It moves until it settles, and it keeps its speed if you change its mind halfway.
+
+<Example id="move" />
+
+Raise `stiffness` to make it faster, and lower `damping` to make it bounce more. The [easing page](/easing) lets you try values and copy them.
+
+## Timelines
+
+A timeline plays steps one after another. It starts by itself.
+
+<Example id="receipt" />
+
+Move a step with `gap`, which waits after the step before. A negative gap makes them overlap. Or use `at` to start at an exact time:
+
+```ts
+import { timeline } from "flowmotion";
+
+timeline()
+  .add(".receipt", { y: [40, 0] })
+  .add(".tick", { scale: [0, 1] }, { gap: -200 })
+  .add(".note", { opacity: [0, 1] }, { at: 1000 });
+```
+
+## Control it
+
+`animate`, `timeline` and every effect give you an animation to control:
+
+```ts
+import { slideIn } from "flowmotion";
+
+const intro = slideIn(".receipt", { autoplay: false });
+
+intro.play();
+intro.pause();
+intro.seek(200);
+intro.reverse();
+await intro.finished;
+```
+
+`cancel()` stops it and puts back the styles from before.
+
+## Reduced motion
+
+Some people ask their device for less motion, because it can make them ill. FlowMotion follows that setting for you: movement, turning and resizing jump straight to the end, while fades, blurs and colours still animate. You don't need to write anything.

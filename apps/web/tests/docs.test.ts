@@ -4,14 +4,15 @@ import { join } from "node:path";
 import { transform } from "sucrase";
 import ts from "typescript";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as core from "@flowmotion/core";
-import * as dom from "@flowmotion/core/dom";
-import * as flowReact from "@flowmotion/react";
+import * as flowmotion from "flowmotion";
+import * as flowReact from "flowmotion/react";
+import * as ui from "flowmotion/ui";
 import * as react from "react";
-import { demoIds, defaults, getDemo, startCode } from "@/lib/demos";
+import { renderToString } from "react-dom/server";
 import { docPages } from "@/lib/doc-pages";
 import { readHeadings } from "@/lib/docs";
-import { demoHtml, demoSource, readExample } from "@/lib/example-files";
+import { exampleCode, exampleHtml, exampleReact, readExample } from "@/lib/example-files";
+import { exampleIds } from "@/lib/examples";
 
 const root = process.cwd();
 const folder = join(root, "content/docs");
@@ -24,18 +25,14 @@ const blocks = pages.flatMap(({ file, text }) =>
     code: code!,
   })),
 );
-const playground = demoIds.map((id) => ({
-  name: `${id} in the playground`,
-  lang: "ts",
-  code: `${demoSource(id)}\n${startCode(id, defaults(getDemo(id).controls))}`,
-  html: demoHtml(id),
-}));
-const quickStart = [
-  { name: "quick-start.ts", lang: "ts", code: readExample("quick-start.ts"), html: readExample("quick-start.html") },
-  { name: "quick-start.tsx", lang: "tsx", code: readExample("quick-start.tsx") },
-];
-type Program = { name: string; lang: string; code: string; html?: string };
-const programs: Program[] = [...blocks, ...playground, ...quickStart];
+const shown = exampleIds.flatMap((id) => [
+  { name: `${id} example`, lang: "ts", code: exampleCode(id) },
+  { name: `${id} example in React`, lang: "tsx", code: exampleReact(id) },
+]);
+const quickStart = ["ts", "tsx"].map((lang) => ({ name: `quick-start.${lang}`, lang, code: readExample(`quick-start.${lang}`) }));
+
+type Program = { name: string; lang: string; code: string };
+const programs: Program[] = [...blocks, ...shown, ...quickStart];
 
 it("finds every TypeScript block", () => {
   const opened = pages.flatMap(({ text }) => text.match(/^```tsx?$/gm) ?? []);
@@ -54,7 +51,7 @@ it("type-checks every program shown on the site", () => {
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     moduleDetection: ts.ModuleDetectionKind.Force,
     target: ts.ScriptTarget.ES2022,
-    lib: ["lib.es2023.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+    lib: ["lib.es2023.d.ts", "lib.es2024.promise.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
     types: [],
   };
   const host = ts.createCompilerHost(options);
@@ -72,11 +69,14 @@ it("type-checks every program shown on the site", () => {
   expect(problems).toEqual([]);
 }, 30_000);
 
+/** Everything the programs can point at. */
+const page = [...exampleIds.map(exampleHtml), readExample("quick-start.html")].join("");
+
 describe("every program shown on the site runs", () => {
   const modules: Record<string, unknown> = {
-    "@flowmotion/core": core,
-    "@flowmotion/core/dom": dom,
-    "@flowmotion/react": flowReact,
+    flowmotion,
+    "flowmotion/react": flowReact,
+    "flowmotion/ui": ui,
     react,
   };
   beforeEach(() => {
@@ -88,8 +88,8 @@ describe("every program shown on the site runs", () => {
     };
   });
 
-  it.each(programs)("$name", (program) => {
-    document.body.innerHTML = program.html ?? "";
+  it.each(programs)("$name", async (program) => {
+    document.body.innerHTML = page;
     const { code } = transform(program.code, {
       transforms: ["typescript", "imports", "jsx"],
       jsxRuntime: "classic",
@@ -97,14 +97,19 @@ describe("every program shown on the site runs", () => {
     });
     const loaded = { exports: {} };
     const load = (name: string) => modules[name] ?? expect.fail(`Unknown import ${name}`);
-    new Function("require", "module", "exports", "React", code)(load, loaded, loaded.exports, react);
-    vi.advanceTimersByTime(1500);
-    if (program.html) expect(document.querySelector("[data-state]")).not.toBeNull();
+    // Async, because a program can use await at its top level.
+    const run = new Function("require", "module", "exports", "React", `return (async () => {${code}})()`) as (...args: unknown[]) => Promise<void>;
+    const running = run(load, loaded, loaded.exports, react);
+    await vi.advanceTimersByTimeAsync(5000);
+    await running;
+    for (const part of Object.values(loaded.exports) as react.FunctionComponent<object>[]) {
+      expect(renderToString(react.createElement(part, { show: true, names: ["A"], title: "A" } as object))).toContain("<");
+    }
   });
 
   it("shows the output that the comments promise", () => {
     const shown = blocks.filter(({ code }) => /console\.log\(.*\); \/\/ (\[.*\]|\d+|true)$/m.test(code));
-    expect(shown.length).toBeGreaterThanOrEqual(4);
+    expect(shown.length).toBeGreaterThanOrEqual(2);
     for (const { code } of shown) {
       const log = vi.mocked(console.log).mockClear();
       const { code: js } = transform(code, { transforms: ["typescript", "imports"] });

@@ -1,175 +1,93 @@
-Times are in milliseconds, and spring velocities are in units per second.
+## animate
 
-## createLog
+`animate(target, values, options?)` starts moving straight away and returns an [animation](#animation). [Animating](/docs/animate) explains the values.
 
-`createLog(saved?)` returns an empty log, or loads one saved with `toJSON()`.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `duration` | `500` | Milliseconds |
+| `delay` | `0` | Milliseconds, or a function such as `stagger(80)` |
+| `ease` | `easeOut` | An easing function |
+| `spring` | | `true`, or `{ stiffness: 170, damping: 26, mass: 1 }`. Replaces `duration` and `ease`. |
+| `repeat` | `0` | Extra times to play |
+| `alternate` | `false` | Goes back and forth when it repeats |
+| `autoplay` | `true` | Set to `false` to wait for `play()` |
 
-| Member | What it does |
-| --- | --- |
-| `events` | Every event in time order. Events with the same time keep the order they arrived in. |
-| `push({ type, at?, data? })` | Adds an event and returns it. `at` defaults to `Date.now()`. |
-| `clear()` | Removes every event. |
-| `subscribe(listener)` | Calls you with each change. Returns a function that stops it. |
-| `toJSON()` | A versioned copy to save. Data must be JSON-safe to load back unchanged. |
+## timeline
 
-An event has `type`, `at`, `data` and an `id` that is unique within its log.
+`timeline(options?)` takes `repeat`, `alternate` and `autoplay`, and returns an [animation](#animation) with one more method:
 
-## createScene
-
-`createScene({ nodes, on })` describes how events look. `nodes` is a list of names, or an object that sets each node's start:
-
-```ts
-import { createScene } from "@flowmotion/core";
-
-const scene = createScene({
-  nodes: {
-    api: { state: "ready", values: { x: 0, opacity: 0.5 } },
-    db: {},
-  },
-  on: {
-    "api.used": (event, s) => s.to("api", { x: 40, opacity: 1 }, { spring: true }),
-  },
-});
-```
-
-`state` defaults to `"idle"`. Values you don't list start at 0, or at 1 for `scale` and `opacity`.
-
-### Actions
-
-Each handler gets the event and these actions.
-
-| Action | Options |
-| --- | --- |
-| `state(node, name, options?)` | `delay` |
-| `packet(from, to, options?)` | `duration` (400), `delay`, `ease` (`easeOut`), `label` |
-| `to(node, values, transition?)` | `delay`, and either `duration` (400) and `ease` (`easeOut`), or `spring` |
-
-`spring` is `true` for the default spring, or an object with `stiffness`, `damping` and `mass`.
-
-## createSequence
-
-`createSequence({ nodes, steps })` returns a `log` and `scene` for steps you write by hand.
-
-```ts
-import { createPlayer, createSequence } from "@flowmotion/core";
-
-const sequence = createSequence({
-  nodes: ["box"],
-  steps: [
-    { at: 0, name: "Move", run: (s) => s.to("box", { x: 200 }) },
-    { at: 600, name: "Fade", run: (s) => s.to("box", { opacity: 0 }) },
-  ],
-});
-const player = createPlayer(sequence);
-```
-
-## stagger
-
-`stagger(count, { each, from })` returns a list of delays. `each` defaults to 60. `from` is `"start"`, `"center"`, `"end"` or an index, and defaults to `"start"`.
-
-```ts
-import { stagger } from "@flowmotion/core";
-
-console.log(stagger(4, { each: 50, from: "end" })); // [150, 100, 50, 0]
-```
-
-## createPlayer
+`add(target, values, options?)` adds a step. It takes `duration`, `delay`, `ease` and `spring`, and also:
 
 | Option | What it does |
 | --- | --- |
-| `log`, `scene` | Required. |
-| `pace` | `{ min, max }`, the limits on the gap between two events on screen. No limits by default. |
-| `rate` | Speed. 1 is normal, and negative numbers play backwards. Default 1. |
-| `startAt` | Where to begin. Default 0. |
-| `onLate` | Called with each event that arrives out of order. |
-| `clock` | Replaces the browser's clock, for tests. |
+| `gap` | Milliseconds after the step before ends. A negative gap overlaps it. |
+| `at` | Milliseconds from the start of the timeline |
 
-### Player
-
-| Member | What it does |
-| --- | --- |
-| `state` | `time`, `duration`, `status` (`"playing"` or `"paused"`), `live` and `rate`. |
-| `frame` | The picture now. |
-| `frameAt(time)` | The picture at any time, without moving the player. |
-| `marks` | Every event with its `time` on screen, for drawing a timeline. |
-| `play()` | Plays from here, or from the start if it's at the end. |
-| `pause()` | Stops. The log keeps recording. |
-| `seek(time)` | Moves to a time and leaves live mode. |
-| `setRate(rate)` | Changes the speed. A negative rate leaves live mode. |
-| `goLive()` | Jumps to the newest event and follows new ones. |
-| `suspend()` | Stops the clock without changing `status`. Returns a function that starts it again. |
-| `setReducedMotion(on)` | `mount` calls this for you. |
-| `subscribe(listener)` | Calls you on every change. Returns a function that stops it. |
-| `destroy()` | Stops playing and stops listening to the log. |
-
-### Frame
-
-| Field | What it holds |
-| --- | --- |
-| `time` | The time on screen. |
-| `event` | The latest event at that time, if there is one. |
-| `nodes` | Each node's `state` and `values`. |
-| `packets` | Packets on their way: `id`, `from`, `to`, `progress` from 0 to 1, and `label`. |
-| `reduced` | True when the frame was made for reduced motion. |
-
-## mount
-
-`mount(player, element, options?)` comes from `@flowmotion/core/dom`. It draws the player onto your HTML and returns a function that undoes it.
-
-| Option | What it does |
-| --- | --- |
-| `labels` | Text to show for each state name. |
-| `reducedMotion` | `"auto"`, `true` or `false`. Default `"auto"`. |
-| `pauseOffscreen` | Stops the clock while the element is out of view. Default true. |
-
-### Attributes
-
-| You write | FlowMotion does |
-| --- | --- |
-| `data-flow-node="api"` | Sets `data-state`, and the node's values as styles. |
-| `data-flow-label` inside a node | Writes the state's text. |
-| `data-flow-link="client api"` | Puts packets in it, in both directions. Sets `data-active` while one is travelling. |
-| `data-flow-axis="y"` on a link | Moves packets down the page instead of across. |
-
-Packets are `span` elements with `data-flow-packet`, which holds the packet's label.
-
-`x` and `y` become pixels, `rotate` becomes degrees, and `scale` and `opacity` are used as they are. Any other name becomes a CSS variable, so a value called `done` is `--done`.
-
-## Easing
-
-`linear`, `easeIn`, `easeOut` and `easeInOut` take progress from 0 to 1 and return eased progress. `cubicBezier(x1, y1, x2, y2)` makes the same curve as CSS. You can also pass your own function.
-
-```ts
-import { cubicBezier } from "@flowmotion/core";
-
-const ease = cubicBezier(0.22, 0.61, 0.36, 1);
-console.log(ease(0.5) > 0.5); // true
-```
-
-## spring
-
-`spring(from, to, velocity?, options?)` gives you the numbers directly. `options` has `stiffness` (170), `damping` (26) and `mass` (1).
-
-```ts
-import { spring } from "@flowmotion/core";
-
-const move = spring(0, 100, 0, { damping: 12 });
-console.log(move.duration); // time until it settles
-console.log(move.at(100)); // { value, velocity } after 100 ms
-```
-
-## React
-
-Everything here comes from `@flowmotion/react`.
+## Animation
 
 | Name | What it does |
 | --- | --- |
-| `usePlayer(options)` | Makes a player from the same options as `createPlayer`, and cleans it up. |
-| `usePlayerValue(player, read)` | Reads a string, number or boolean, and re-renders when it changes. |
-| `<Flow player>` | Draws the nodes and links inside it. Takes the same options as `mount`. |
-| `<FlowNode node>` | A `div` for one node. |
-| `<FlowLabel>` | A `span` with its node's state. |
-| `<FlowLink from to axis?>` | A `div` that packets travel along. |
-| `<FlowTimeline player describe?>` | A range input that follows and moves the player. `describe` returns what screen readers hear. |
+| `play()` | Plays forwards from here, or from the start if it's at the end |
+| `reverse()` | Plays backwards from here, or from the end if it's at the start |
+| `pause()` | Stops where it is |
+| `restart()` | Plays from the start |
+| `seek(ms)` | Jumps to a time |
+| `cancel()` | Stops, and puts back the styles from before |
+| `onChange(fn)` | Calls you on each frame. Returns a function that stops it. |
+| `time`, `duration` | Milliseconds |
+| `playing` | `true` while it's moving |
+| `finished` | A promise that resolves at the end, or when it's cancelled |
 
-The components pass other props, such as `className`, to their element.
+`play`, `reverse`, `pause`, `restart` and `seek` return the animation, so you can chain them.
+
+## Effect functions
+
+`fadeIn`, `fadeOut`, `slideIn`, `slideOut`, `popIn`, `popOut`, `blurIn`, `blurOut` and `shake` take `(target, options?)` and return an [animation](#animation).
+
+## hover and press
+
+`hover(target, values, options?)` and `press(target, values?, options?)` return a function that removes them. `press` shrinks the element a little if you give no values.
+
+## reveal and inView
+
+`reveal(target, options?)` takes `effect`, `amount`, `duration`, `delay`, `ease` and `spring`. `inView(target, callback, { amount })` calls you once for each element. Both return a function that stops them.
+
+## stagger
+
+`stagger(ms, { from })` makes a delay for a group. `from` is `"start"`, `"center"` or `"end"`.
+
+```ts
+import { stagger } from "flowmotion";
+
+const delay = stagger(50, { from: "end" });
+console.log([0, 1, 2].map((index) => delay(index, 3))); // [100, 50, 0]
+```
+
+## Easing
+
+`linear`, `easeIn`, `easeOut`, `easeInOut`, and `cubicBezier(x1, y1, x2, y2)`, which takes the same numbers as CSS. An easing is a function from 0–1 to progress, so you can write your own.
+
+```ts
+import { cubicBezier, linear } from "flowmotion";
+
+console.log(linear(0.25)); // 0.25
+console.log(cubicBezier(0.5, 0, 0.5, 1)(1)); // 1
+```
+
+`spring(from, to, velocity, settings?)` gives you a spring's numbers without an element: its `duration`, and `at(ms)` with the `value` and `velocity` at any time.
+
+## UI functions
+
+From `flowmotion/ui`. See [UI parts](/docs/ui) for the HTML each one needs.
+
+| Function | Returns |
+| --- | --- |
+| `modal(dialog, { onClose })` | `open()`, `close()`, `destroy()` |
+| `dropdown(button, menu)` | `open()`, `close()`, `destroy()` |
+| `tabs(root, { onChange })` | `select(index)`, `destroy()` |
+| `accordion(root, { single })` | `destroy()` |
+| `toast(message, { duration, action })` | `close()` |
+
+## React exports
+
+From `flowmotion/react`: `Animate`, `useMotion`, `Modal`, `Dropdown`, `Tabs`, `Accordion` and `toast`. See [React](/docs/react).

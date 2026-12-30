@@ -1,2 +1,2 @@
-export * from "@flowmotion/core";
-export * from "@flowmotion/core/dom";
+export * from "flowmotion";
+export * from "flowmotion/ui";

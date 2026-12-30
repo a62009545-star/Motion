@@ -1,1 +1,1 @@
-FlowMotion: play back what your software just did
+Move anything with one line. FlowMotion, a small animation library.

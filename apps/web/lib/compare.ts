@@ -38,7 +38,7 @@ const fact = (text: string, source: string, proof: string): Fact => ({ text, sou
 export const rows: readonly Row[] = [
   {
     topic: "Licence",
-    flowmotion: fact("MIT", `${ours}/core/package.json`, '"license": "MIT"'),
+    flowmotion: fact("MIT", `${ours}/flowmotion/package.json`, '"license": "MIT"'),
     gsap: fact("GSAP standard licence, free for commercial use", `${files.gsap}/README.md`, "FREE, even for commercial use"),
     motion: fact("MIT", `${files.motion}/package.json`, '"license": "MIT"'),
     anime: fact("MIT", `${files.anime}/package.json`, '"license": "MIT"'),
@@ -46,7 +46,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Works with",
-    flowmotion: fact("JavaScript, with a React package", `${ours}/react/package.json`, '"react": "^18.2.0 || ^19.0.0"'),
+    flowmotion: fact("Any HTML page, with React components", `${ours}/flowmotion/package.json`, '"react": "^18.2.0 || ^19.0.0"'),
     gsap: fact("Any framework, with a React hook package", `${files.gsap}/README.md`, "useGSAP()"),
     motion: fact("JavaScript, React and Vue", `${files.motion}/README.md`, "First-class React, JavaScript, and Vue packages"),
     anime: fact("JavaScript, and accepts React refs", `${files.anime}/dist/modules/types/index.d.ts`, "export type ReactRef"),
@@ -54,7 +54,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Pause and resume",
-    flowmotion: fact("Yes", `${ours}/core/src/player.ts`, "pause(): void"),
+    flowmotion: fact("Yes", `${ours}/flowmotion/src/animation.ts`, "pause(): this"),
     gsap: fact("Yes", `${files.gsap}/types/animation.d.ts`, "resume(from?"),
     motion: fact("Yes", files.motionDom, "pause: () => void"),
     anime: fact("Yes", `${files.anime}/dist/modules/timer/timer.d.ts`, "resume(): this"),
@@ -62,7 +62,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Jump to a time",
-    flowmotion: fact("Yes, seek()", `${ours}/core/src/player.ts`, "seek(time: number): void"),
+    flowmotion: fact("Yes, seek()", `${ours}/flowmotion/src/animation.ts`, "seek(time: number): this"),
     gsap: fact("Yes, seek()", `${files.gsap}/types/animation.d.ts`, "seek(time:"),
     motion: fact("Yes, set time", files.motionDom, "The current time of the animation, in seconds"),
     anime: fact("Yes, seek()", `${files.anime}/dist/modules/timer/timer.d.ts`, "seek(time: number"),
@@ -70,7 +70,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Sequences",
-    flowmotion: fact("createSequence", `${ours}/core/src/sequence.ts`, "export function createSequence("),
+    flowmotion: fact("Timelines", `${ours}/flowmotion/src/animation.ts`, "export function timeline("),
     gsap: fact("Timelines", `${files.gsap}/types/gsap-core.d.ts`, "function timeline("),
     motion: fact("Sequence arrays", `${files.framer}/dom.d.ts`, "AnimationSequence"),
     anime: fact("Timelines", `${files.anime}/dist/modules/timeline/timeline.d.ts`, "class Timeline extends Timer"),
@@ -78,7 +78,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Springs",
-    flowmotion: fact("Yes", `${ours}/core/src/spring.ts`, "export function spring("),
+    flowmotion: fact("Yes", `${ours}/flowmotion/src/spring.ts`, "export function spring("),
     gsap: null,
     motion: fact("Yes", `${files.motion}/README.md`, "Gestures, springs, layout transitions"),
     anime: fact("Yes", `${files.anime}/dist/modules/easings/spring/index.d.ts`, "export function spring("),
@@ -86,7 +86,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Stagger",
-    flowmotion: fact("Yes", `${ours}/core/src/sequence.ts`, "export function stagger("),
+    flowmotion: fact("Yes", `${ours}/flowmotion/src/helpers.ts`, "export function stagger("),
     gsap: fact("Yes", `${files.gsap}/types/gsap-core.d.ts`, "stagger?: NumberValue"),
     motion: fact("Yes", files.motionDom, "declare function stagger("),
     anime: fact("Yes", `${files.anime}/dist/modules/utils/stagger.d.ts`, "export function stagger("),
@@ -134,7 +134,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Reduced motion",
-    flowmotion: fact("Followed automatically", `${ours}/core/src/dom.ts`, "prefers-reduced-motion: reduce"),
+    flowmotion: fact("Followed automatically", `${ours}/flowmotion/src/animation.ts`, "prefers-reduced-motion: reduce"),
     gsap: fact("Through matchMedia()", `${files.gsap}/README.md`, "accessibility-friendly"),
     motion: fact("useReducedMotion", `${files.framer}/index.d.ts`, "declare function useReducedMotion("),
     anime: fact("Through scope media queries", `${files.anime}/dist/modules/types/index.d.ts`, "mediaQueries?:"),
@@ -145,11 +145,11 @@ export const rows: readonly Row[] = [
 export const choices = [
   {
     name: "Choose FlowMotion when",
-    text: "Your animation comes from events you don't control the timing of, and people need to go back and see what happened.",
+    text: "You want common interface motion, such as things appearing, lists, hover, modals and menus, from a small library with little to learn. It's new, so expect changes.",
   },
   {
     name: "Choose GSAP when",
-    text: "You're designing the sequence yourself, or need scroll-driven animation, SVG morphing or text splitting. GSAP timelines can also pause, seek and reverse. It's free, including for commercial use, under its own licence.",
+    text: "You need animation tied to the scroll position, SVG morphing, text splitting or dragging, or you want a library with years of use behind it. It's free, including for commercial use, under its own licence.",
   },
   {
     name: "Choose Motion when",

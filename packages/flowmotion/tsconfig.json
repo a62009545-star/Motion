@@ -12,6 +12,7 @@
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "jsx": "react-jsx",
     "types": []
   },
   "include": ["src", "test", "demo"]

@@ -1,86 +1,91 @@
-The React package draws the same scenes with components. React renders the first frame, and the engine draws the rest without re-rendering your components.
+## Animate
 
-## A first component
-
-<ExampleFile name="quick-start.tsx" />
-
-Running from that file:
-
-<ReactQuickStart />
-
-## Where to keep the log and scene
-
-`usePlayer` makes a new player when `log` or `scene` changes. Keep both outside the component, or in state. If you create them during a render, every render makes a new player.
+`Animate` makes an element that knows how to appear and leave.
 
 ```tsx
-import { createLog, createScene, type SavedLog } from "@flowmotion/core";
-import { Flow, FlowLabel, FlowNode, FlowTimeline, usePlayer } from "@flowmotion/react";
+import { Animate } from "flowmotion/react";
+
+export function Message({ show }: { show: boolean }) {
+  return (
+    <Animate enter="slide" exit="fade" show={show}>
+      Saved
+    </Animate>
+  );
+}
+```
+
+| Prop | What it does |
+| --- | --- |
+| `as` | The element to make, such as `"li"` or `"button"`. Default `"div"`. |
+| `enter` | `"fade"`, `"slide"`, `"pop"`, `"blur"`, or start values such as `{ x: -40, opacity: 0 }`. |
+| `exit` | The same, for leaving. Default: the same as `enter`. |
+| `show` | Set to `false` to animate out. It's then removed from the page. |
+| `when` | `"view"` waits until it scrolls into view. |
+| `each` | Moves the children one after another, this many milliseconds apart. |
+| `hover`, `press` | Values to hold while someone points at it or presses it. |
+| `options` | Speed, delay, easing or spring for `enter`. |
+
+Everything else, such as `className` and `onClick`, goes to the element.
+
+To animate something out, keep `Animate` in place and change `show`. If you remove `Animate` itself, it disappears at once.
+
+## A list
+
+```tsx
+import { Animate } from "flowmotion/react";
+
+export function Inbox({ names }: { names: string[] }) {
+  return (
+    <Animate as="ul" enter="slide" each={80}>
+      {names.map((name) => <li key={name}>{name}</li>)}
+    </Animate>
+  );
+}
+```
+
+Items you add later appear without a move. To animate those, make each item an `Animate`.
+
+## useMotion
+
+For anything else, `useMotion` gives you the element and cleans up after you. Return what you started:
+
+```tsx
+import { hover, slideIn } from "flowmotion";
+import { useMotion } from "flowmotion/react";
+
+export function Card({ title }: { title: string }) {
+  const ref = useMotion<HTMLDivElement>((card) => [slideIn(card), hover(card, { y: -6 })]);
+  return <div ref={ref}>{title}</div>;
+}
+```
+
+It runs once. Give it a list as the second argument to run it again when something changes, as with `useEffect`.
+
+In a click handler you don't need it. Call `animate(ref.current, …)` directly.
+
+## UI parts
+
+`Modal`, `Dropdown`, `Tabs` and `Accordion` are components. `toast` is a function you call.
+
+```tsx
+import { Modal, toast } from "flowmotion/react";
 import { useState } from "react";
 
-const scene = createScene({
-  nodes: ["worker"],
-  on: { "job.started": (event, s) => s.state("worker", "busy") },
-});
-
-export function SavedRun({ saved }: { saved: SavedLog }) {
-  const [log] = useState(() => createLog(saved));
-  const player = usePlayer({ log, scene });
+export function Rename() {
+  const [open, setOpen] = useState(false);
   return (
-    <Flow player={player}>
-      <FlowNode node="worker">
-        Worker <FlowLabel />
-      </FlowNode>
-      <FlowTimeline player={player} />
-    </Flow>
+    <>
+      <button onClick={() => setOpen(true)}>Rename</button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Rename the file">
+        <button onClick={() => toast("Renamed")}>Save</button>
+      </Modal>
+    </>
   );
 }
 ```
 
-`usePlayer` reads `pace`, `rate`, `startAt`, `onLate` and `clock` when it makes the player. Changing them later has no effect until the log or scene changes.
-
-## Your own controls
-
-`usePlayerValue` reads one thing from a player and re-renders when that thing changes. Return a string, a number or a boolean. A new object each time would never settle.
-
-```tsx
-import type { Player } from "@flowmotion/core";
-import { usePlayerValue } from "@flowmotion/react";
-
-export function PlayButton({ player }: { player: Player }) {
-  const status = usePlayerValue(player, (p) => p.state.status);
-  return (
-    <button onClick={() => (status === "playing" ? player.pause() : player.play())}>
-      {status === "playing" ? "Pause" : "Play"}
-    </button>
-  );
-}
-```
-
-Reading `p.state.time` works too, but it re-renders on every frame.
+There's a React version of each one on the [examples page](/examples).
 
 ## Server rendering
 
-The first frame is real HTML with its states, labels and styles, so readers see it before JavaScript loads. Use `startAt` to choose a moment worth seeing.
-
-The components need the browser after that, so in Next.js put `"use client"` at the top of your file.
-
-## Changing the nodes
-
-`Flow` finds its nodes and links once. If you add or remove some, give `Flow` a new `key`:
-
-```tsx
-import type { Player } from "@flowmotion/core";
-import { Flow, FlowLabel, FlowNode } from "@flowmotion/react";
-
-export function Workers({ player, ids }: { player: Player; ids: string[] }) {
-  return (
-    <Flow key={ids.join()} player={player}>
-      {ids.map((id) => (
-        <FlowNode key={id} node={id}>
-          {id} <FlowLabel />
-        </FlowNode>
-      ))}
-    </Flow>
-  );
-}
-```
+The components render on the server with their content visible, so people and search engines can read the page before JavaScript loads. If something is at the top of the page and appears with `enter`, visitors may see it for a moment before it animates in. Leave the first thing people see still, or animate it with a move that doesn't hide it.

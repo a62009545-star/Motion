@@ -4,7 +4,7 @@ import { Children, type ReactNode, useId } from "react";
 export function Tabs({ labels, children }: { labels: string[]; children: ReactNode }) {
   const name = useId();
   return (
-    <div className="tabs">
+    <div className="tabs relative min-w-0 bg-box">
       <div role="radiogroup" aria-label="Version" className="flex bg-box text-box-ink">
         {labels.map((label, i) => (
           <label

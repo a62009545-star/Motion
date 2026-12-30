@@ -1,10 +1,10 @@
 export const site = {
   name: "FlowMotion",
   description:
-    "An open-source TypeScript animation engine that turns live events into motion you can pause, rewind and replay.",
+    "A small open-source animation library. Move anything on a web page with one line of code, in plain HTML or React.",
   repo: "https://github.com/a62009545-star/Motion",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  install: "npm install @flowmotion/core",
+  install: "npm install flowmotion",
   /** Set to true once the package is on npm. */
   published: false as boolean,
 } as const;

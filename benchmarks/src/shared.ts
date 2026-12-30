@@ -48,7 +48,9 @@ export function register(library: Library) {
         // In a frame callback, because the browser's script timer leaves out promise callbacks.
         await new Promise<void>((resolve) => requestAnimationFrame(() => (jump(time), resolve())));
         await painted();
-        return new DOMMatrix(getComputedStyle(elements[500]!).transform).m41;
+        // A library can move things with `transform` or `translate`.
+        const { transform, translate } = getComputedStyle(elements[500]!);
+        return new DOMMatrix(transform).m41 + (parseFloat(translate) || 0);
       };
       // Reach the end once, so work done only on a first visit isn't counted.
       await show(total);

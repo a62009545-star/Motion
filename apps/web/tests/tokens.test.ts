@@ -27,7 +27,6 @@ const pairs = [
   ["ink-soft", "page"],
   ["field-ink", "field"],
   ["tape-ink", "tape"],
-  ["tape-ink", "stripe"],
   ["box-ink", "box"],
   ["stage-ink", "stage"],
 ] as const;

@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { Example } from "@/components/example";
 import { Gallery } from "@/components/gallery";
-import { demoIds, demos } from "@/lib/demos";
+import { exampleIds, examples } from "@/lib/examples";
 
 export const metadata: Metadata = {
   title: "Examples",
-  description: "Live FlowMotion examples with their code: API requests, AI agent runs, deployments, springs and stagger.",
+  description: "Live FlowMotion examples with their HTML, JavaScript and React code: lists, timelines, hover, scroll, modals, menus and more.",
   alternates: { canonical: "/examples" },
 };
-
-// Whole scenes first, then the parts they are made of.
-const order = demoIds.toSorted((a, b) => demos[b].topics.length - demos[a].topics.length);
 
 export default function Examples() {
   return (
@@ -27,13 +24,13 @@ export default function Examples() {
         .
       </p>
       <Gallery
-        items={order.map((id) => ({
+        items={exampleIds.map((id) => ({
           id,
-          topics: demos[id].topics,
+          topic: examples[id].topic,
           content: (
             <>
-              <h2 className="text-[1.75rem] leading-tight">{demos[id].title}</h2>
-              <p className="mt-2 mb-5 max-w-[40em] text-ink-soft">{demos[id].text}</p>
+              <h2 className="text-[1.75rem] leading-tight">{examples[id].title}</h2>
+              <p className="mt-2 mb-5 max-w-[40em] text-ink-soft">{examples[id].text}</p>
               <Example id={id} />
             </>
           ),

@@ -1,15 +1,14 @@
 import Link from "next/link";
-import { demos, type DemoId } from "@/lib/demos";
 import { readExample } from "@/lib/example-files";
 import { site } from "@/lib/site";
 import { CodeBlock } from "./code";
-import { ExampleFile } from "./example-file";
 import { InstallCommand } from "./install-command";
+import { Tabs } from "./tabs";
 
 export function QuickStart() {
   return (
     <section id="quick-start" className="pb-[clamp(3.5rem,8vw,7rem)]">
-      <h2 className="text-title">Start in three steps</h2>
+      <h2 className="text-title">Start in two steps</h2>
       <ol className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10">
         <li>
           <h3 className="mb-3">1. Install it</h3>
@@ -17,45 +16,17 @@ export function QuickStart() {
           <InstallCommand command={site.install} />
         </li>
         <li>
-          <h3 className="mb-3">2. Say what each event looks like</h3>
-          <ExampleFile name="quick-start.ts" part={0} />
-        </li>
-        <li>
-          <h3 className="mb-3">3. Draw it on your page</h3>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
+          <h3 className="mb-3">2. Point at something and move it</h3>
+          <Tabs labels={["JavaScript", "HTML", "React"]}>
+            <CodeBlock code={readExample("quick-start.ts")} lang="ts" label="JavaScript" />
             <CodeBlock code={readExample("quick-start.html")} lang="html" label="HTML" />
-            <ExampleFile name="quick-start.ts" part={1} />
-          </div>
+            <CodeBlock code={readExample("quick-start.tsx")} lang="tsx" label="React" />
+          </Tabs>
         </li>
       </ol>
-      <Link href="/docs/quick-start" className="tap mt-8 bg-box px-5 font-semibold text-box-ink">
-        Read the quick start
-      </Link>
-    </section>
-  );
-}
-
-const picks: DemoId[] = ["retry", "views", "replay"];
-
-export function ExamplesPreview() {
-  return (
-    <section id="examples" className="pb-[clamp(3.5rem,8vw,7rem)]">
-      <h2 className="text-title">Start from an example</h2>
-      <ul className="mt-8">
-        {picks.map((id) => (
-          <li key={id} className="border-t border-rule last:border-b">
-            <Link href={`/playground#example=${id}`} className="group block py-5">
-              <span className="text-xl font-bold underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-(--hover) group-hover:decoration-current">
-                {demos[id].title}
-              </span>
-              <span className="mt-1 block max-w-[42em] text-ink-soft">{demos[id].text}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/examples" className="tap bg-box px-5 font-semibold text-box-ink">See every example</Link>
-        <a href={site.repo} className="tap border-2 border-current px-5 font-semibold">View the code on GitHub</a>
+        <Link href="/docs/quick-start" className="tap bg-box px-5 font-semibold text-box-ink">Read the quick start</Link>
+        <Link href="/playground" className="tap border-2 border-current px-5 font-semibold">Try it in the playground</Link>
       </div>
     </section>
   );

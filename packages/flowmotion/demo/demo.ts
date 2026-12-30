@@ -1,4 +1,4 @@
-import { blurIn, fadeIn, hover, inView, popIn, shake, slideIn, stagger, timeline } from "../src/index.ts";
+import { blurIn, fadeIn, hover, inView, popIn, reveal, shake, slideIn, stagger, timeline } from "../src/index.ts";
 
 const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const effects = { fadeIn, slideIn, popIn, blurIn, shake };
@@ -77,4 +77,4 @@ scrub.oninput = () => {
 };
 inView(".scene", () => steps.play(), { amount: 0.6 });
 
-inView("#seen", (element) => blurIn(element, { duration: 1100 }));
+reveal("#seen", { effect: "blur", duration: 1100 });

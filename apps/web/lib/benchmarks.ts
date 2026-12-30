@@ -39,4 +39,48 @@ export const tests = [
   },
 ] as const;
 
-export const runs: readonly Run[] = [];
+export const runs: readonly Run[] = [
+  {
+    "date": "2026-12-30",
+    "device": "4-core Intel(R) Xeon(R) Processor @ 2.60GHz",
+    "browser": "Chromium 159.0.8154.112, headless",
+    "notes": "Measured on a shared cloud computer without a screen, so compare the libraries with each other, not with your own device. Only script time is counted in the last two tests. Work that a library hands to the browser isn't, and that can favour Motion.",
+    "versions": {
+      "FlowMotion": "Not published yet",
+      "GSAP": "3.15.1",
+      "Motion": "15.0.3",
+      "Anime.js": "5.1.0",
+      "React Spring": "10.1.2"
+    },
+    "results": {
+      "size": {
+        "FlowMotion": 3.33,
+        "GSAP": 27.8,
+        "Motion": 31.1,
+        "Anime.js": 14.7,
+        "React Spring": 17.4
+      },
+      "start": {
+        "FlowMotion": 35.6,
+        "GSAP": 58.3,
+        "Motion": 94.9,
+        "Anime.js": 37.3,
+        "React Spring": 103
+      },
+      "frame": {
+        "FlowMotion": 1.85,
+        "GSAP": 1.1,
+        "Motion": 0.0674,
+        "Anime.js": 0.828,
+        "React Spring": 4.29
+      },
+      "seek": {
+        "FlowMotion": 1.71,
+        "GSAP": 0.789,
+        "Motion": 2.49,
+        "Anime.js": 0.575,
+        "React Spring": null
+      }
+    }
+  },
+];

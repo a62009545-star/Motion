@@ -1,39 +1,33 @@
-FlowMotion isn't on npm yet. These commands will work once it is published. Until then, you can [try it in the playground](/playground) or [use it from source](#use-it-from-source).
-
-<Tabs labels={["TypeScript", "React"]}>
+FlowMotion isn't on npm yet. This command will work once it is published. Until then, you can [try it in the playground](/playground) or [use it from source](#use-it-from-source).
 
 ```bash
-npm install @flowmotion/core
+npm install flowmotion
 ```
-
-```bash
-npm install @flowmotion/core @flowmotion/react
-```
-
-</Tabs>
 
 ## What you need
 
-- A browser from the last few years. The packages are published as modern JavaScript modules and aren't compiled for older browsers.
-- For the React package, React 18.2 or later.
+- A browser from 2024 or later. FlowMotion is modern JavaScript and isn't compiled for older browsers.
+- For the React parts, React 18.2 or later. You don't need React for anything else.
 - TypeScript is optional. Types are included.
 
-`@flowmotion/core` has no dependencies.
+FlowMotion has no other dependencies.
 
-## Two entry points
+## What to import
 
-| Import from | Use it for |
+| Import from | What's in it |
 | --- | --- |
-| `@flowmotion/core` | Logs, scenes, players, springs and easing. It doesn't touch the page, so it also runs on a server. |
-| `@flowmotion/core/dom` | `mount`, which draws a player onto your HTML. |
+| `flowmotion` | `animate`, `timeline`, effects, triggers and easing. |
+| `flowmotion/ui` | Modal, dropdown, tabs, accordion and toast for plain HTML. |
+| `flowmotion/react` | React components, and the `useMotion` hook. |
+| `flowmotion/ui.css` | Optional looks for the UI parts. |
 
 ## Use it from source
 
 You need Node 22.18 or later, and pnpm.
 
 ```bash
-git clone https://github.com/a62009545-star/Motion.git flowmotion
-cd flowmotion
+git clone https://github.com/a62009545-star/Motion.git
+cd Motion
 pnpm install
 pnpm build:packages
 ```
@@ -41,10 +35,6 @@ pnpm build:packages
 Then make an installable file and add it to your own project:
 
 ```bash
-cd packages/core
+cd packages/flowmotion
 pnpm pack
 ```
-
-## Styles
-
-FlowMotion doesn't ship any CSS. It sets attributes and variables, and you decide how they look. The examples here all share [one short stylesheet](https://github.com/a62009545-star/Motion/blob/HEAD/apps/web/examples/examples.css) that you can copy from.

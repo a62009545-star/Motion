@@ -16,7 +16,7 @@ const RUNS = 10;
 const WINDOW = 1000;
 
 const libraries = [
-  { name: "FlowMotion", file: "flowmotion", pkg: "@flowmotion/core", external: [] },
+  { name: "FlowMotion", file: "flowmotion", pkg: "flowmotion", external: [] },
   { name: "GSAP", file: "gsap", pkg: "gsap", external: [] },
   { name: "Motion", file: "motion", pkg: "motion", external: [] },
   { name: "Anime.js", file: "anime", pkg: "animejs", external: [] },

@@ -1,31 +1,12 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { animate, linear, stagger, timeline } from "../src/index.ts";
+import { beforeEach, expect, it, vi } from "vitest";
+import { animate, hover, linear, press, reveal, stagger, timeline } from "../src/index.ts";
+import { pass, settings, settle, withClock } from "./helpers.ts";
 
-let now = 0;
-let queue: FrameRequestCallback[] = [];
-let reduce = false;
+withClock();
 beforeEach(() => {
-  now = 0;
-  queue = [];
-  reduce = false;
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => queue.push(callback));
-  vi.spyOn(performance, "now").mockImplementation(() => now);
-  vi.stubGlobal("matchMedia", () => ({ matches: reduce }));
   document.body.innerHTML = `<i class="a"></i><i class="a"></i><i class="a"></i>`;
 });
-afterEach(() => {
-  pass(20_000);
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
-
-function pass(ms: number) {
-  for (let left = ms; left > 0 && queue.length > 0; left -= 10) {
-    now += Math.min(10, left);
-    for (const callback of queue.splice(0)) callback(now);
-  }
-}
 const items = () => [...document.querySelectorAll<HTMLElement>(".a")];
 const x = (element = items()[0]!) => parseFloat(element.style.getPropertyValue("translate"));
 const line = { duration: 100, ease: linear };
@@ -127,7 +108,7 @@ it("puts styles back when cancelled", () => {
 });
 
 it("skips movement but keeps fades for reduced motion", () => {
-  reduce = true;
+  settings.reduce = true;
   animate(".a", { x: [0, 100], opacity: [0, 1] }, line);
   pass(50);
   expect(x()).toBe(100);
@@ -137,4 +118,73 @@ it("skips movement but keeps fades for reduced motion", () => {
 it("does nothing for a missing element, and explains a wrong value", () => {
   expect(animate(null, { x: 1 }).duration).toBe(0);
   expect(() => animate(".a", { x: "fast" as never })).toThrow('"x" needs a number, but got fast.');
+});
+
+it("doesn't start a timeline that was cancelled or paused straight away", async () => {
+  timeline().add(".a", { x: [50, 100] }, line).cancel();
+  await Promise.resolve();
+  expect(items()[0]!.style.getPropertyValue("translate")).toBe("");
+  const run = timeline().add(".a", { x: [50, 100] }, line).pause();
+  await Promise.resolve();
+  expect([run.playing, x()]).toEqual([false, 50]);
+});
+
+it("puts back the first styles when it took over an unfinished move", () => {
+  animate(".a", { opacity: [0, 1] }, { autoplay: false });
+  animate(".a", { opacity: [0, 1] }, line).cancel();
+  expect(items()[0]!.style.opacity).toBe("");
+});
+
+it("returns to the hover after a press, then to your stylesheet", async () => {
+  const [first] = items();
+  const remove = hover(first, { scale: 1.2, color: "rgb(255, 0, 0)" }, line);
+  press(first, { scale: 0.9 }, line);
+  const send = async (type: string) => {
+    first!.dispatchEvent(new Event(type));
+    await settle(200);
+    return first!.style.scale;
+  };
+  expect(await send("pointerenter")).toBe("1.2");
+  expect(await send("pointerdown")).toBe("0.9");
+  expect(await send("pointerup")).toBe("1.2");
+  expect(await send("pointerleave")).toBe("1");
+  expect(first!.style.color).toBe("");
+  remove();
+  expect(await send("pointerenter")).toBe("1");
+});
+
+it("reveal: hides, then shows what came into view together", async () => {
+  let enter: IntersectionObserverCallback = () => {};
+  class Observer {
+    constructor(callback: IntersectionObserverCallback) {
+      enter = callback;
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("IntersectionObserver", Observer);
+  const entry = (target: Element, intersectionRatio: number) =>
+    ({ target, intersectionRatio, isIntersecting: true, intersectionRect: { height: 10 }, rootBounds: { height: 900 } }) as unknown as IntersectionObserverEntry;
+  const undo = reveal(".a", { ...line, delay: stagger(100) });
+  const opacity = () => items().map((element) => element.style.opacity);
+  expect(opacity()).toEqual(["0", "0", "0"]);
+  enter([entry(items()[1]!, 0.5), entry(items()[2]!, 0.1)], {} as IntersectionObserver);
+  pass(100);
+  expect(opacity()).toEqual(["0", "1", "0"]);
+  undo();
+  expect(opacity()).toEqual(["", "", ""]);
+});
+
+it("reads the page before it writes anything, so big groups start fast", () => {
+  const order: string[] = [];
+  const read = globalThis.getComputedStyle;
+  vi.stubGlobal("getComputedStyle", (element: Element) => (order.push("read"), read(element)));
+  for (const { style } of items()) {
+    const write = style.setProperty.bind(style);
+    style.setProperty = (...args) => (order.push("write"), write(...args));
+  }
+  animate(".a", { x: 10, scale: 2, opacity: 0.5 }, line);
+  expect(order).toContain("write");
+  expect(order.lastIndexOf("read")).toBeLessThan(order.indexOf("write"));
 });

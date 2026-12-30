@@ -1,13 +1,18 @@
-None of this exists yet, and there are no dates. If you need one of these, [open an issue](https://github.com/a62009545-star/Motion/issues).
-
 ## Planned
 
-- **OpenTelemetry import.** Turn a trace into a log.
-- **WebSocket helper.** Connect a log to a stream of events.
-- **Automatic layout.** Place nodes and links for you.
-- **Canvas output.** Draw very large scenes without an element for each node.
-- **Vue and Svelte packages.**
+None of this exists yet, and there are no dates. If you need one of these, [open an issue](https://github.com/a62009545-star/Motion/issues).
 
-## Not planned
+- **Motion tied to the scroll position**, such as a progress bar that fills as you read.
+- **Dragging and swiping.**
+- **Layout transitions**, so items glide when a list is sorted.
+- **Split text**, to move letters and words without marking them up.
 
-FlowMotion doesn't do scroll animation, layout transitions, drag gestures, SVG morphing or text splitting. Other libraries already do these well, and the [comparison](/compare) says which.
+## Known limits
+
+- Setting `transform` yourself is fine, but FlowMotion takes over `translate`, `scale`, `rotate` and `filter` on elements it moves.
+- Percentages and other units don't work for `x` and `y`. They are pixels.
+- Colours blend when the browser reports them as `rgb`. Newer kinds, such as `oklch`, change halfway unless both ends use the same kind.
+- There's no Vue or Svelte package. The functions work there, but you clean up yourself.
+- The library has been tested in Chromium. Safari and Firefox still need testing.
+
+If you need any of the planned features today, the [comparison](/compare) shows which libraries have them.

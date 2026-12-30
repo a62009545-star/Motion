@@ -1,0 +1,52 @@
+/*
+ * Optional looks for the FlowMotion UI parts. Change the variables, or write
+ * your own CSS instead: only the rules marked "needed" are.
+ */
+:root {
+  --fm-surface: light-dark(#fff, #2b2926);
+  --fm-ink: light-dark(#17130f, #f3f1ee);
+  --fm-line: light-dark(#c9c6c2, #57534e);
+}
+
+.fm-modal {
+  width: min(30rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.75rem;
+  border: 0;
+  background: var(--fm-surface);
+  color: var(--fm-ink);
+}
+.fm-modal::backdrop { background: rgb(0 0 0 / calc(var(--shade, 1) * 0.55)); }
+.fm-modal h2 { margin: 0 0 0.75rem; }
+
+.fm-dropdown { position: relative; display: inline-block; }
+.fm-dropdown [role="menu"] {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 10;
+  min-width: 12rem;
+  border: 2px solid var(--fm-ink);
+  background: var(--fm-surface);
+  color: var(--fm-ink);
+  transform-origin: top left;
+}
+.fm-dropdown [role="menuitem"] { display: block; width: 100%; min-height: 2.75rem; padding: 0.6rem 1rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; }
+.fm-dropdown [role="menuitem"]:is(:hover, :focus) { outline: 0; background: var(--fm-ink); color: var(--fm-surface); }
+
+.fm-tabs [role="tablist"] { position: relative; /* needed */ display: flex; border-bottom: 2px solid var(--fm-line); }
+.fm-tabs [role="tab"] { min-height: 2.75rem; padding: 0.5rem 1rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.fm-tabs [data-tab-line] { position: absolute; /* needed */ bottom: -2px; left: 0; height: 4px; background: currentColor; }
+.fm-tabs [role="tabpanel"] { padding: 1rem 0; }
+
+.fm-accordion details { border-bottom: 2px solid var(--fm-line); }
+.fm-accordion summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3rem; font-weight: 600; cursor: pointer; list-style: none; }
+.fm-accordion summary::-webkit-details-marker { display: none; }
+.fm-accordion summary::after { content: "+"; font-size: 1.5rem; line-height: 1; }
+.fm-accordion details:is([data-state="open"], [open]:not([data-state])) summary::after { content: "\2212"; }
+.fm-accordion details > div { display: flow-root; } /* needed: keeps margins inside the moving height */
+
+[data-toasts] { position: fixed; /* needed */ inset: auto 1rem 1rem auto; width: min(24rem, calc(100vw - 2rem)); margin: 0; padding: 0; border: 0; overflow: visible; background: none; pointer-events: none; }
+[data-toast] { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border: 2px solid var(--fm-ink); background: var(--fm-surface); color: var(--fm-ink); pointer-events: auto; }
+[data-toast] p { flex: 1; margin: 0; }
+[data-toast] button { min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

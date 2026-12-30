@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { DemoId } from "./demos";
+import type { ExampleId } from "./examples";
 
 export const readExample = (name: string): string =>
   readFileSync(join(process.cwd(), "examples", name), "utf8").trimEnd();
 
-/** A demo's source with the import its last lines need. */
-export const demoSource = (id: DemoId): string =>
-  readExample(`${id}.ts`)
-    .replace(/^(import [^;]+;)\n/, '$1\nimport { mount } from "@flowmotion/core/dom";\n')
-    .replace("export function", "function");
+export const exampleHtml = (id: ExampleId): string => readExample(`${id}.html`);
+export const exampleReact = (id: ExampleId): string => readExample(`${id}.tsx`);
 
-export const demoHtml = (id: DemoId): string => readExample(`${id}.html`);
+/** The code as you'd write it: without the function that lets this site start and stop it. */
+export function exampleCode(id: ExampleId): string {
+  const [before, inside] = readExample(`${id}.ts`).split("export default function run() {\n");
+  const lines = inside!.replace(/\n}$/, "").split("\n").filter((line) => !line.endsWith("// site"));
+  return before + lines.map((line) => line.replace(/^ {2}/, "").replace(/^return /, "")).join("\n");
+}

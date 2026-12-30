@@ -1,7 +1,12 @@
 "use client";
 
 import { useId } from "react";
-import type { Control, Options } from "@/lib/demos";
+
+export type Options = Record<string, string | number>;
+export type Control = { name: string; label: string } & (
+  | { kind: "range"; min: number; max: number; step: number; value: number; unit?: string }
+  | { kind: "choice"; options: readonly (readonly [value: string, label: string])[]; value: string }
+);
 
 export function Controls({
   controls,
@@ -35,10 +40,10 @@ export function Slider({ label, min, max, step, value, unit = "", onChange }: Sl
   const id = useId();
   const text = `${value.toLocaleString("en")}${unit && ` ${unit}`}`;
   return (
-    <div data-needs-js className="min-w-40 flex-1">
+    <div data-needs-js className="min-w-56 flex-1">
       <label htmlFor={id} className="flex justify-between gap-3">
         <span className="font-semibold">{label}</span>
-        <span aria-hidden="true" className="tabular-nums">{text}</span>
+        <span aria-hidden="true" className="whitespace-nowrap tabular-nums">{text}</span>
       </label>
       <input
         id={id}

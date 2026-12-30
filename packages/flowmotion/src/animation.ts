@@ -1,7 +1,7 @@
 import { type Easing, easeOut } from "./ease.ts";
 import { type Motion, spring, type SpringOptions } from "./spring.ts";
 import {
-  cssName, forgetParts, inlineName, isMovement, isPart, mixCss, readCss, readPart, resolveCss, writePart,
+  cssName, forgetParts, inlineName, isMovement, isPart, mixCss, readCss, readPart, resolveCss, rememberPlace, writePart,
 } from "./style.ts";
 import { findElements, type MotionElement, type Target } from "./target.ts";
 
@@ -54,10 +54,10 @@ class Track {
   readonly before: string;
   owner: Animation | undefined;
 
-  constructor(element: MotionElement, name: string) {
+  constructor(element: MotionElement, name: string, before: string) {
     this.element = element;
     this.name = name;
-    this.before = element.style.getPropertyValue(inlineName(name));
+    this.before = before;
   }
 
   draw(time: number): void {
@@ -101,6 +101,8 @@ export class Animation {
   #rate = 1;
   #finish = Promise.withResolvers<void>();
   #settled = false;
+  /** Paused or cancelled before a timeline had the chance to start by itself. */
+  #early: "paused" | "cancelled" | undefined;
 
   constructor(options: PlayOptions = {}) {
     this.#options = options;
@@ -140,6 +142,7 @@ export class Animation {
   }
 
   pause(): this {
+    this.#early = "paused";
     running.delete(this);
     this.#changed();
     return this;
@@ -162,6 +165,7 @@ export class Animation {
 
   /** Stops and puts back the styles from before. Use it to clean up, in a React effect for example. */
   cancel(): void {
+    this.#early = "cancelled";
     running.delete(this);
     for (const track of this.#each()) {
       if (track.owner !== this) continue;
@@ -198,8 +202,11 @@ export class Animation {
 
   /** @internal */
   begin(): this {
-    if (this.#options.autoplay === false) this.#draw();
-    else this.play();
+    if (this.#early === "cancelled" || this.playing) return this;
+    if (this.#options.autoplay === false || this.#early === "paused") {
+      this.#claim();
+      this.#draw();
+    } else this.play();
     return this;
   }
 
@@ -280,18 +287,24 @@ export class Animation {
     let tracks = this.#tracks.get(element);
     if (!tracks) this.#tracks.set(element, (tracks = new Map()));
     let track = tracks.get(name);
-    if (!track) tracks.set(name, (track = new Track(element, name)));
+    const other = owners.get(element)?.get(name);
+    if (!track) {
+      // Taking over an unfinished move also takes over the styles it would have put back.
+      const unfinished = other?.owner && !other.owner.#settled;
+      track = new Track(element, name, unfinished ? other.before : element.style.getPropertyValue(inlineName(name)));
+      tracks.set(name, track);
+    }
 
+    if (name === "x" || name === "y") rememberPlace(element);
     const values = Array.isArray(value) ? [...(value as readonly Value[])] : [value as Value];
     const previous = track.segments.at(-1);
     let velocity = 0;
     if (values.length === 1) {
       if (previous) values.unshift(previous.last);
       else {
-        const other = owners.get(element)?.get(name);
-        const motion = other?.owner && other.motionAt(other.owner.time);
-        // Backwards or already stopped, the old speed doesn't apply.
-        if (motion && other.owner!.playing && other.owner!.#rate > 0) velocity = motion.velocity;
+        const motion = other?.owner?.playing ? other.motionAt(other.owner.time) : undefined;
+        // Played backwards, the old speed doesn't apply.
+        if (motion && other!.owner!.#rate > 0) velocity = motion.velocity;
         values.unshift(motion ? motion.value : isPart(name) ? readPart(element, name) : readCss(element, name));
       }
     }

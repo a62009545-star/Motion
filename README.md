@@ -1,13 +1,14 @@
 # FlowMotion
 
-An animation engine that turns live events into motion you can pause, rewind and replay.
+A small animation library. Move anything on a web page with one line of code, in plain HTML or React.
 
-- `packages/flowmotion`: the simple animation library, now the main project
+- `packages/flowmotion`: the simple animation library, with its UI parts and React components
 - `packages/core`: the earlier event replay engine
-- `packages/react`: components and hooks
+- `packages/react`: React components for that engine
 - `benchmarks`: speed and size tests against other libraries
 - `apps/web`: the website
-- `docs/engine-plan.md`: what is planned, and in what order
+- `docs/deploy.md`: how to publish the library and the site
+- `docs/engine-plan.md`: the plan for the earlier engine
 
 Needs Node 22.18 or later and pnpm 10.
 
