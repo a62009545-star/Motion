@@ -30,6 +30,7 @@
         "./*"
       ]
     },
+    "allowImportingTsExtensions": true,
     "allowJs": true
   },
   "include": [

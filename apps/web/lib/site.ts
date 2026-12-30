@@ -15,13 +15,13 @@ export const nav: readonly NavItem[] = [
   { label: "Docs", href: "/docs", ready: false },
   { label: "Examples", href: "/examples", ready: false },
   { label: "Playground", href: "/playground", ready: false },
-  { label: "Compare", href: "/compare", ready: false },
+  { label: "Compare", href: "/compare", ready: true },
   { label: "GitHub", href: site.repo, ready: true },
 ];
 
 export const footerNav: readonly NavItem[] = [
   ...nav,
   { label: "Easing and springs", href: "/easing", ready: false },
-  { label: "Benchmarks", href: "/benchmarks", ready: false },
+  { label: "Benchmarks", href: "/benchmarks", ready: true },
   { label: "Changelog", href: "/changelog", ready: false },
 ];

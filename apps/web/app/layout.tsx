@@ -24,7 +24,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name}: play back what your software just did`, template: `%s | ${site.name}` },
   description: site.description,
-  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#ff5a1f" };

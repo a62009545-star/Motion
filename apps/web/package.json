@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:sources": "node scripts/check-sources.ts"
   },
   "dependencies": {
     "next": "^16.5.3",

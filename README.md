@@ -2,7 +2,7 @@
 
 The FlowMotion website lives in `apps/web`. The engine belongs in `packages/core` and `packages/react`, which are not in this repository yet.
 
-Needs Node 22 or later and pnpm 10.
+Needs Node 22.18 or later and pnpm 10.
 
 ```bash
 pnpm install

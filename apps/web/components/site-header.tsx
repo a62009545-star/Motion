@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { nav, site } from "@/lib/site";
 import { NavLink } from "./nav-link";
+import { PhoneMenu } from "./phone-menu";
 import { ThemeButton } from "./theme-button";
 
 export function SiteHeader() {
@@ -16,20 +17,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <ThemeButton />
-        <details className="group md:hidden">
-          <summary className="tap list-none font-semibold [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">Menu</span>
-            <span className="hidden group-open:inline">Close</span>
-          </summary>
-          <nav
-            aria-label="Main"
-            className="absolute inset-x-0 top-full z-10 flex flex-col bg-box px-[max(5vw,1rem)] py-4 text-lead text-box-ink"
-          >
-            {nav.map((item) => (
-              <NavLink key={item.href} item={item} />
-            ))}
-          </nav>
-        </details>
+        <PhoneMenu>
+          {nav.map((item) => (
+            <NavLink key={item.href} item={item} />
+          ))}
+        </PhoneMenu>
       </div>
     </header>
   );
