@@ -46,7 +46,7 @@ export const runs: readonly Run[] = [
     "browser": "Chromium 159.0.8154.112, headless",
     "notes": "Measured on a shared cloud computer without a screen, so compare the libraries with each other, not with your own device. Only script time is counted in the last two tests. Work that a library hands to the browser isn't, and that can favour Motion.",
     "versions": {
-      "FlowMotion": "Not published yet",
+      "FlowMotion": "0.1.0",
       "GSAP": "3.15.1",
       "Motion": "15.0.3",
       "Anime.js": "5.1.0",

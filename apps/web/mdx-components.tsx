@@ -1,8 +1,9 @@
 import type { MDXComponents } from "mdx/types";
-import type { ComponentProps, ReactElement } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { CodeBlock } from "@/components/code";
 import { Example } from "@/components/example";
 import { Tabs } from "@/components/tabs";
+import { site } from "@/lib/site";
 
 function Pre({ children }: ComponentProps<"pre">) {
   const { className = "", children: code } = (children as ReactElement<{ className?: string; children: string }>).props;
@@ -17,6 +18,9 @@ function Table(props: ComponentProps<"table">) {
   );
 }
 
-const components: MDXComponents = { pre: Pre, table: Table, Example, Tabs };
+/** Shown until the package is on npm. */
+const BeforeRelease = ({ children }: { children: ReactNode }) => (site.published ? null : children);
+
+const components: MDXComponents = { BeforeRelease, pre: Pre, table: Table, Example, Tabs };
 
 export const useMDXComponents = (): MDXComponents => components;

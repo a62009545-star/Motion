@@ -1,47 +1,50 @@
 # Putting FlowMotion online
 
-Nothing here has been done yet. Each part needs the owner's go-ahead.
+Everything is prepared, and nothing has been published. Do the library first, then the website.
 
-## Before the first release
+## 1. Publish the library to npm
 
-1. Decide the name in `LICENSE`. It says "FlowMotion contributors" now.
-2. Test the site and the library in Safari and Firefox.
-3. Check that the npm name `flowmotion` is still free.
+You need a free npm account. From the top folder:
 
-## Publish the library to npm
+```bash
+pnpm install
+```
 
-1. In `packages/flowmotion/package.json`, set `version` to `0.1.0` and remove `"private": true`.
-2. Look at what will be sent:
+```bash
+npm login
+```
 
-   ```bash
-   pnpm --filter flowmotion build
-   ```
+This shows what will be sent, without sending it:
 
-   ```bash
-   pnpm --filter flowmotion publish --dry-run
-   ```
+```bash
+pnpm --filter flowmotion publish --access public --no-git-checks --dry-run
+```
 
-3. Sign in with `npm login`, then publish:
+This publishes it. A version can't be published twice, and npm limits removing one:
 
-   ```bash
-   pnpm --filter flowmotion publish --access public
-   ```
+```bash
+pnpm --filter flowmotion publish --access public --no-git-checks
+```
 
-4. In `apps/web/lib/site.ts`, set `published` to `true`. In `apps/web/content/docs/installation.mdx` and `apps/web/content/changelog.mdx`, remove the sentences that say it isn't on npm.
+Then set `published` to `true` in `apps/web/lib/site.ts`. That removes every "not on npm yet" from the site.
 
-## Put the website online
+## 2. Put the website online
 
-The site is a normal Next.js app, so any host that runs Next.js works.
+Any host that runs Next.js works.
 
 | Setting | Value |
 | --- | --- |
-| Folder | `apps/web` |
-| Install | `pnpm install` from the top folder |
-| Build | `pnpm build:packages && pnpm --filter web build` from the top folder |
-| Start, if the host asks | `pnpm --filter web start` |
+| Project folder | `apps/web` |
+| Install command | `pnpm install` |
+| Build command | `pnpm build` |
+| Start command, if the host asks | `pnpm start` |
 | Node | 22.18 or later |
-| `NEXT_PUBLIC_SITE_URL` | The public address, such as `https://example.com` |
+| `NEXT_PUBLIC_SITE_URL` | The public address, such as `https://example.com`. On Vercel you can leave it out. |
 
-Set `NEXT_PUBLIC_SITE_URL` before building. Links for search engines and social images use it.
+## 3. Check it
 
-After it's online, open the home page, the playground and `/sitemap.xml`, and check that the addresses are right.
+- Open the home page, the examples and the playground on a real phone.
+- Open `/sitemap.xml` and check that the addresses start with your own.
+- In an empty project, run `npm install flowmotion`.
+
+The name in `LICENSE` is "FlowMotion contributors". Change it there and in `packages/flowmotion/LICENSE` if you want your own.

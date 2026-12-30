@@ -20,7 +20,7 @@ export default function Compare() {
         <DateText iso={lastChecked} />.
       </p>
       <p className="mt-6 max-w-[42em] bg-tape p-5 text-tape-ink">
-        We make FlowMotion, so read this with that in mind. It is new and unpublished. The others have years of use
+        We make FlowMotion, so read this with that in mind. It is new. The others have years of use
         behind them, and most do more.
       </p>
 

@@ -1,11 +1,14 @@
+/** Vercel sets this by itself. Other hosts need NEXT_PUBLIC_SITE_URL. */
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const site = {
   name: "FlowMotion",
   description:
     "A small open-source animation library. Move anything on a web page with one line of code, in plain HTML or React.",
   repo: "https://github.com/a62009545-star/Motion",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (host ? `https://${host}` : "http://localhost:3000"),
   install: "npm install flowmotion",
-  /** Set to true once the package is on npm. */
+  /** Set to true once the package is on npm. Every "not on npm yet" on the site goes away. */
   published: false as boolean,
 } as const;
 

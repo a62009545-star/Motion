@@ -21,7 +21,7 @@ const files = {
 const ours = "https://github.com/a62009545-star/Motion/blob/HEAD/packages";
 
 export const libraries = [
-  { key: "flowmotion", name: "FlowMotion", version: "Not published yet" },
+  { key: "flowmotion", name: "FlowMotion", version: "0.1.0" },
   { key: "gsap", name: "GSAP", version: "3.15.1" },
   { key: "motion", name: "Motion", version: "15.0.3" },
   { key: "anime", name: "Anime.js", version: "5.1.0" },

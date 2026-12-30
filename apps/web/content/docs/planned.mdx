@@ -13,6 +13,7 @@ None of this exists yet, and there are no dates. If you need one of these, [open
 - Percentages and other units don't work for `x` and `y`. They are pixels.
 - Colours blend when the browser reports them as `rgb`. Newer kinds, such as `oklch`, change halfway unless both ends use the same kind.
 - There's no Vue or Svelte package. The functions work there, but you clean up yourself.
-- The library has been tested in Chromium. Safari and Firefox still need testing.
+- `blur` is the slowest thing to draw. Keep it to a few elements at a time.
+- Tested in Chromium, Firefox and WebKit on Linux. Not yet tested on an iPhone or a Mac.
 
 If you need any of the planned features today, the [comparison](/compare) shows which libraries have them.

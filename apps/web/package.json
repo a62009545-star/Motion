@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "engine": "esbuild scripts/engine.ts --bundle --minify --format=esm --log-level=warning --outfile=public/flowmotion.js",
+    "engine": "pnpm --filter flowmotion build && esbuild scripts/engine.ts --bundle --minify --format=esm --log-level=warning --outfile=public/flowmotion.js",
     "dev": "pnpm engine && next dev",
     "build": "pnpm engine && next build",
     "start": "next start",

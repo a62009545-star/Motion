@@ -1,6 +1,10 @@
 # flowmotion
 
-Animate anything on a web page with one line of code. Early version, not on npm yet.
+Animate anything on a web page with one line of code. This is an early version, so names and options may still change.
+
+```bash
+npm install flowmotion
+```
 
 ```ts
 import { animate, hover, reveal, slideIn, stagger, timeline } from "flowmotion";
@@ -23,5 +27,3 @@ timeline()
 - **Reduced motion:** when the visitor has it switched on, movement is skipped and fades stay.
 
 The guides are in [apps/web/content/docs](https://github.com/a62009545-star/Motion/tree/HEAD/apps/web/content/docs).
-
-`pnpm demo` builds the try-it page into `demo/out`.
