@@ -115,6 +115,11 @@ export class Recording<E extends EventMap = EventMap> {
 
   /** The end of the last event or movement. */
   get duration(): number {
+    return (this.#duration ??= this.#findEnd());
+  }
+  #duration: number | undefined;
+
+  #findEnd(): number {
     let end = Math.max(this.marks.at(-1)?.time ?? 0, this.#packetEnd);
     for (const { states, tracks } of this.#nodes.values()) {
       end = Math.max(end, states.at(-1)?.start ?? 0);
@@ -125,6 +130,7 @@ export class Recording<E extends EventMap = EventMap> {
 
   /** Adds an event that is not earlier than any event already here. */
   append(event: FlowEvent<E>): void {
+    this.#duration = undefined;
     const last = this.marks.at(-1);
     const time = last ? last.time + pacedGap(event.at - last.event.at, this.#limits) : 0;
     this.marks.push({ time, event });
@@ -145,7 +151,7 @@ export class Recording<E extends EventMap = EventMap> {
     const nodes: Record<string, NodeFrame> = {};
     for (const [id, { initial, states, tracks }] of this.#nodes) {
       const values: Record<string, number> = {};
-      for (const [name, track] of tracks) values[name] = track.sample(time, reduced).value;
+      for (const [name, track] of tracks) values[name] = track.value(time, reduced);
       nodes[id] = { state: states[firstAfter(states, time, byStart) - 1]?.state ?? initial, values };
     }
 

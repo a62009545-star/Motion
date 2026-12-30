@@ -1,0 +1,23 @@
+<div id="views-flow" class="views">
+  <h3>API flow</h3>
+  <div class="flow-row">
+    <div class="flow-node" data-flow-node="agent">Agent <span data-flow-label></span></div>
+    <div class="flow-link" data-flow-link="agent api"></div>
+    <div class="flow-node" data-flow-node="api">Release API <span data-flow-label></span></div>
+    <div class="flow-link" data-flow-link="api runner"></div>
+    <div class="flow-node" data-flow-node="runner">Runner <span data-flow-label></span></div>
+  </div>
+  <h3>AI agent run</h3>
+  <ol class="steps">
+    <li data-flow-node="plan">Plan <span data-flow-label></span></li>
+    <li data-flow-node="call">Call the API <span data-flow-label></span></li>
+    <li data-flow-node="read">Read the error <span data-flow-label></span></li>
+    <li data-flow-node="answer">Answer <span data-flow-label></span></li>
+  </ol>
+  <h3>Deployment pipeline</h3>
+  <ol class="pipeline">
+    <li data-flow-node="build">Build <span data-flow-label></span></li>
+    <li data-flow-node="test">Test <span data-flow-label></span></li>
+    <li data-flow-node="ship">Ship <span data-flow-label></span></li>
+  </ol>
+</div>

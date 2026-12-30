@@ -11,13 +11,6 @@ export type MountOptions = {
   pauseOffscreen?: boolean;
 };
 
-const transforms = [
-  ["x", "px"],
-  ["y", "px"],
-  ["rotate", "deg"],
-  ["scale", ""],
-] as const;
-
 /**
  * Draws a player onto existing markup:
  *
@@ -140,15 +133,15 @@ export function mount<E extends EventMap>(player: Player<E>, root: Element | nul
 /** The styles for a node's values: a transform, opacity, and a `--name` variable for anything else. */
 export function nodeStyles({ values }: NodeFrame): Record<string, string> {
   const styles: Record<string, string> = {};
-  const transform: string[] = [];
-  for (const [name, unit] of transforms) {
-    const value = values[name];
-    if (value !== undefined) transform.push(`${name === "x" || name === "y" ? `translate${name.toUpperCase()}` : name}(${value}${unit})`);
-  }
-  if (transform.length > 0) styles.transform = transform.join(" ");
-  for (const [name, value] of Object.entries(values)) {
-    if (name === "opacity") styles.opacity = String(value);
-    else if (!transforms.some(([key]) => key === name)) styles[`--${name}`] = String(value);
+  let transform = "";
+  if (values.x !== undefined) transform += `translateX(${values.x}px) `;
+  if (values.y !== undefined) transform += `translateY(${values.y}px) `;
+  if (values.rotate !== undefined) transform += `rotate(${values.rotate}deg) `;
+  if (values.scale !== undefined) transform += `scale(${values.scale}) `;
+  if (transform) styles.transform = transform.trimEnd();
+  for (const name in values) {
+    if (name === "opacity") styles.opacity = String(values[name]);
+    else if (name !== "x" && name !== "y" && name !== "rotate" && name !== "scale") styles[`--${name}`] = String(values[name]);
   }
   return styles;
 }

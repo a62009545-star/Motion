@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Benchmarks",
   description:
-    "How FlowMotion will be measured against GSAP, Motion, Anime.js and React Spring: the tests, the method and every result.",
+    "How FlowMotion measures up against GSAP, Motion, Anime.js and React Spring: the tests, the method and every result.",
   alternates: { canonical: "/benchmarks" },
 };
 
@@ -31,8 +31,16 @@ export default function Benchmarks() {
         ))}
       </dl>
       <p className="mt-8 max-w-[40em]">
-        Every library runs the same scene in a fresh browser tab, 20 times, in a random order. We publish the median, the
-        library versions, the device, the browser and the date.
+        Every library moves the same elements the same distance in a fresh browser tab, 10 times, in a random order. We
+        publish the median, the library versions, the device, the browser and the date. Lower is better in every test.
+        The{" "}
+        <a
+          href={`${site.repo}/tree/HEAD/benchmarks`}
+          className="font-semibold underline decoration-2 underline-offset-4"
+        >
+          code is on GitHub
+        </a>
+        , so you can run it yourself.
       </p>
 
       {(runs.length > 0 ? runs : [null]).map((run) => (
@@ -47,6 +55,7 @@ export default function Benchmarks() {
             )}
           </h2>
           <p className="mt-2 text-ink-soft">{run ? run.browser : "Device, browser and date: not measured yet"}</p>
+          {run && <p className="mt-4 max-w-[42em]">{run.notes}</p>}
           <ScrollTable label={run ? `Results for ${run.device}` : "Results"}>
             <table className="w-full min-w-[52rem] border-collapse text-left tabular-nums">
               <thead>

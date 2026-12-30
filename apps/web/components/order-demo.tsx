@@ -1,7 +1,9 @@
 "use client";
 
 import { mount } from "@flowmotion/core/dom";
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePlayerValue } from "@flowmotion/react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Tape } from "./tape";
 import { createOrderPlayer, labels, messages, type OrderPlayer } from "@/lib/order-run";
 
 const nodes = [
@@ -37,8 +39,7 @@ export function OrderDemo() {
 
 function Run({ player, fails, onToggle }: { player: OrderPlayer; fails: boolean; onToggle: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const getStatus = () => player.state.status;
-  const status = useSyncExternalStore(player.subscribe, getStatus, getStatus);
+  const status = usePlayerValue(player, (p) => p.state.status);
 
   useEffect(() => {
     const unmount = mount(player, root.current!, { labels });
@@ -72,7 +73,7 @@ function Run({ player, fails, onToggle }: { player: OrderPlayer; fails: boolean;
           </p>
         </div>
       </div>
-      <Tape key={`tape-${fails}`} player={player} />
+      <Tape key={`tape-${fails}`} player={player} describe={describe} className="h-18" />
     </div>
   );
 }
@@ -81,7 +82,7 @@ function Run({ player, fails, onToggle }: { player: OrderPlayer; fails: boolean;
 function Flow({ player }: { player: OrderPlayer }) {
   const [first] = useState(() => player.frame);
   return (
-    <div className="flex items-center">
+    <div className="hero-flow flow-row">
       {nodes.map(([id, name], i) => (
         <Fragment key={id}>
           {i > 0 && <div data-flow-link={`${nodes[i - 1]![0]} ${id}`} className="flow-link" />}
@@ -97,70 +98,12 @@ function Flow({ player }: { player: OrderPlayer }) {
   );
 }
 
-function describe(player: OrderPlayer) {
+function describe(player: Pick<OrderPlayer, "frame">) {
   const { event } = player.frame;
   return event ? `${event.at.toLocaleString("en")} ms: ${messages[event.type]}` : "";
 }
 
 function Readout({ player }: { player: OrderPlayer }) {
-  const get = () => describe(player);
-  const text = useSyncExternalStore(player.subscribe, get, get);
+  const text = usePlayerValue(player, describe);
   return <span className="font-semibold tabular-nums">{text}</span>;
-}
-
-/** The timeline: a real range input under the drawn tape, so touch and keyboard both work. */
-function Tape({ player }: { player: OrderPlayer }) {
-  const input = useRef<HTMLInputElement>(null);
-  const head = useRef<HTMLDivElement>(null);
-  const [first] = useState(() => player.state);
-  const { duration } = first;
-  const place = (time: number) => `${(time / duration) * 100}%`;
-
-  useEffect(() => {
-    const range = input.current!;
-    const { style } = head.current!;
-    const draw = () => {
-      const { time } = player.state;
-      style.transform = `translateX(${(time / duration) * 100}%)`;
-      range.value = String(time);
-      range.setAttribute("aria-valuetext", describe(player));
-    };
-    draw();
-    return player.subscribe(draw);
-  }, [player, duration]);
-
-  return (
-    <div className="relative h-18 overflow-x-clip bg-tape text-tape-ink has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-tape-ink">
-      {/* Inset by half the thumb, so marks line up with where the thumb can go. */}
-      <div aria-hidden="true" className="absolute inset-y-0 inset-x-3">
-        {player.marks.map(({ time, event }) => (
-          <i
-            key={event.id}
-            className={`absolute top-0 -translate-x-1/2 bg-tape-ink ${event.type === "db.timedOut" ? "h-11 w-3.5" : "h-6 w-[3px]"}`}
-            style={{ left: place(time) }}
-          />
-        ))}
-        <div ref={head} className="absolute inset-0" style={{ transform: `translateX(${place(first.time)})` }}>
-          <i className="absolute right-full bottom-0 h-3 w-screen bg-tape-ink" />
-          <i className="absolute inset-y-0 -left-1 w-2 bg-tape-ink" />
-        </div>
-      </div>
-      <input
-        ref={input}
-        type="range"
-        data-needs-js
-        aria-label="Timeline"
-        aria-valuetext={describe(player)}
-        min={0}
-        max={duration}
-        step={50}
-        defaultValue={first.time}
-        onInput={(event) => {
-          player.pause();
-          player.seek(Number(event.currentTarget.value));
-        }}
-        className="tape-input absolute inset-0"
-      />
-    </div>
-  );
 }

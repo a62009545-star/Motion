@@ -7,7 +7,7 @@ import { lastChecked, libraries, rows } from "@/lib/compare";
 export const metadata: Metadata = {
   title: "Compare animation libraries",
   description:
-    "What GSAP, Motion, Anime.js and React Spring can do, with a source for every fact, and when to choose each one.",
+    "What FlowMotion, GSAP, Motion, Anime.js and React Spring can do, with a source for every fact, and when to choose each one.",
   alternates: { canonical: "/compare" },
 };
 
@@ -20,12 +20,12 @@ export default function Compare() {
         <DateText iso={lastChecked} />.
       </p>
       <p className="mt-6 max-w-[42em] bg-tape p-5 text-tape-ink">
-        FlowMotion has no column yet. Its packages haven&apos;t been published, so there is nothing to check its
-        features against.
+        We make FlowMotion, so read this with that in mind. It is new and unpublished. The others have years of use
+        behind them, and most do more.
       </p>
 
       <ScrollTable label="Feature comparison">
-        <table className="w-full min-w-[52rem] border-collapse text-left">
+        <table className="w-full min-w-[60rem] border-collapse text-left">
           <thead>
             <tr className="border-b-3 border-ink align-bottom">
               <th scope="col" className="sticky left-0 w-36 bg-page py-3 pr-4 md:w-48">
@@ -57,7 +57,7 @@ export default function Compare() {
                           {fact.text}
                         </a>
                       ) : (
-                        <span className="tap text-ink-soft">Not found</span>
+                        <span className="tap text-ink-soft">{key === "flowmotion" ? "No" : "Not found"}</span>
                       )}
                     </td>
                   );
@@ -68,7 +68,7 @@ export default function Compare() {
         </table>
       </ScrollTable>
       <p className="mt-5 max-w-[42em] text-ink-soft">
-        &ldquo;Not found&rdquo; means we looked in the published package and didn&apos;t find it. An add-on or another
+        &ldquo;Not found&rdquo; means we looked in the package and didn&apos;t find it. An add-on or another
         package may still do it. The libraries&apos; documentation sites haven&apos;t been checked yet.
       </p>
 

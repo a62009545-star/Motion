@@ -1,0 +1,93 @@
+/*
+ * Styles for the examples and the playground. FlowMotion sets data-state,
+ * custom properties and packet positions. Everything you can see is set here.
+ */
+.flow-row { display: flex; align-items: center; }
+.flow-row.spread { justify-content: space-evenly; }
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  width: clamp(5.4rem, 27%, 10rem);
+  min-height: 5.5rem;
+  padding: 0.6rem 0.55rem;
+  border: 3px solid var(--box);
+  background: var(--box);
+  color: var(--box-ink);
+  font-weight: 700;
+  line-height: 1.2;
+}
+[data-flow-label] { display: block; min-height: 1.2em; font-size: 0.875rem; font-weight: 400; }
+[data-flow-label]::first-letter { text-transform: uppercase; }
+
+/* Idle is an outline, working is solid, done is white and failed is striped. */
+.flow-node[data-state="idle"],
+.views li[data-state="idle"] { background: none; color: var(--stage-ink); }
+.flow-node[data-state="done"],
+.views li[data-state="done"] { background: var(--tape); color: var(--tape-ink); }
+.flow-node[data-state="failed"],
+.views li[data-state="failed"] {
+  background: repeating-linear-gradient(135deg, var(--tape) 0 12px, var(--stripe) 12px 24px);
+  color: var(--tape-ink);
+}
+
+.flow-link { position: relative; flex: 1; height: 3px; background: var(--box); }
+[data-flow-packet] {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: -0.625rem;
+  border: 3px solid var(--box);
+  background: var(--tape);
+}
+/* Reduced motion: the link thickens instead of a packet travelling along it. */
+@media (prefers-reduced-motion: reduce) {
+  .flow-link[data-active] { height: 11px; }
+}
+
+@media (max-width: 30rem) {
+  .flow-node { width: 4.4rem; padding: 0.6rem 0.25rem; font-size: 0.78rem; }
+  .flow-node [data-flow-label] { font-size: 0.75rem; }
+  .flow-link [data-flow-packet] { width: 1rem; height: 1rem; margin: -0.5rem; }
+}
+
+.fan { display: grid; grid-template-columns: auto 1fr auto; align-items: center; row-gap: 0.75rem; }
+.fan .flow-node { width: 6.5rem; min-height: 4rem; }
+.fan [data-flow-node="queue"] { grid-row: span 3; align-self: stretch; background: var(--box); color: var(--box-ink); }
+
+.bars { display: grid; gap: 0.75rem; }
+.bar { position: relative; padding: 0.75rem; border: 3px solid var(--box); font-weight: 700; isolation: isolate; }
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tape);
+  transform: scaleX(var(--done, 0));
+  transform-origin: left;
+}
+
+.columns { display: flex; align-items: flex-end; gap: 4%; height: 11rem; }
+.column { flex: 1; height: 100%; background: var(--box); transform: scaleY(var(--done, 0)); transform-origin: bottom; }
+
+.track { container-type: inline-size; padding-block: 3rem; background: linear-gradient(var(--box) 0 0) center / 100% 3px no-repeat; }
+.runner {
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid var(--box);
+  background: var(--tape);
+  /* The end of the move is short of the edge, so an overshoot stays in view. */
+  transform: translateX(calc(var(--at, 0) * (100cqw - 4rem) * 0.8));
+}
+
+.views h3 { margin: 1.75rem 0 0.75rem; font-size: 1.125rem; font-weight: 700; }
+.views h3:first-child { margin-top: 0; }
+.views ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.views li { padding: 0.55rem 0.75rem; border: 3px solid var(--box); background: var(--box); color: var(--box-ink); font-weight: 700; line-height: 1.25; }
+.steps { gap: 3px; }
+.steps li { display: flex; justify-content: space-between; gap: 1rem; }
+.pipeline { grid-template-columns: 2fr 2fr 1fr; gap: 3px; }

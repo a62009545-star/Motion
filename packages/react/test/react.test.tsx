@@ -84,9 +84,10 @@ it("follows the player in strict mode, and re-rendering leaves the picture alone
   await act(() => root.unmount());
 });
 
-it("seeks when the timeline is moved", async () => {
+it("seeks when the timeline is moved, even while playing", async () => {
   const root = createRoot(host);
   await act(() => root.render(<App />));
+  await act(() => player.play());
   const input = host.querySelector("input")!;
   await act(() => {
     input.value = "1100";

@@ -45,7 +45,8 @@ export function register(library: Library) {
       const jump = library.sequence!(elements);
       const total = count * 10 + 400;
       const show = async (time: number) => {
-        jump(time);
+        // In a frame callback, because the browser's script timer leaves out promise callbacks.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => (jump(time), resolve())));
         await painted();
         return new DOMMatrix(getComputedStyle(elements[500]!).transform).m41;
       };

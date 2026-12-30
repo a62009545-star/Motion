@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../examples/examples.css";
 
 /*
  * Orange box tokens. light-dark() follows the system theme without JavaScript;
@@ -26,6 +27,10 @@
   --box-ink: light-dark(#ffffff, #ffffff);
   --stripe: light-dark(#e4e4e4, #dcdad7);
 
+  /* Where demos stand: bare metal, lit in both themes so black parts stay readable. */
+  --stage: light-dark(#c6cacc, #969c9f);
+  --stage-ink: light-dark(#17130f, #17130f);
+
   --hover: 150ms;
   --reveal: 500ms;
   --ease-out-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -43,6 +48,8 @@
   --color-field-ink: var(--field-ink);
   --color-tape: var(--tape);
   --color-tape-ink: var(--tape-ink);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
   --color-box: var(--box);
   --color-box-ink: var(--box-ink);
 
@@ -62,6 +69,7 @@
   --breakpoint-sm: 30rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
 }
 
 @layer base {
@@ -117,42 +125,28 @@ html:not([data-js]) [data-needs-js] { display: none; }
   *, ::before, ::after { transition-duration: 0.01ms !important; }
 }
 
-/* The live flow. The engine sets data-state, data-active and packet positions. */
-.flow-node {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+/* The hero's nodes are all solid, because they sit on the orange field. */
+.hero-flow .flow-node {
   width: clamp(5.375rem, 17vw, 13.75rem);
   min-height: clamp(6rem, 12vw, 8rem);
   padding: 0.75rem clamp(0.4rem, 1vw, 0.875rem);
-  border: 3px solid var(--box);
-  background: var(--box);
-  color: var(--box-ink);
 }
-.flow-node[data-state="failed"] {
-  background: repeating-linear-gradient(135deg, var(--tape) 0 12px, var(--stripe) 12px 24px);
-  color: var(--tape-ink);
-}
-.flow-link {
-  position: relative;
-  flex: 1;
-  height: 3px;
-  background: var(--box);
-}
-/* Reduced motion: the link thickens instead of a packet travelling along it. */
-@media (prefers-reduced-motion: reduce) {
-  .flow-link[data-active] { height: 11px; }
-}
-[data-flow-packet] {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: -0.625rem;
-  border: 3px solid var(--box);
-  background: var(--tape);
-}
+.hero-flow .flow-node:not([data-state="failed"]) { background: var(--box); color: var(--box-ink); }
+
+.code-scroll { overflow: auto; font: 0.875rem/1.6 var(--font-mono); }
+.code-scroll:focus-visible { outline-offset: -6px; }
+.code-scroll pre { width: max-content; min-width: 100%; padding: 0.75rem 1rem; }
+
+.tabs [data-panel]:not([data-panel="0"]) { display: none; }
+.tabs:has([data-tab="1"]:checked) [data-panel] { display: none; }
+.tabs:has([data-tab="1"]:checked) [data-panel="1"] { display: block; }
+
+/* A plain slider: a rule with a solid block, 44px tall to the touch. */
+.slider { appearance: none; display: block; width: 100%; height: 2.75rem; background: none; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 3px; background: currentColor; }
+.slider::-moz-range-track { height: 3px; background: currentColor; }
+.slider::-webkit-slider-thumb { appearance: none; width: 0.875rem; height: 1.75rem; margin-top: -0.8rem; background: currentColor; }
+.slider::-moz-range-thumb { width: 0.875rem; height: 1.75rem; border: 0; border-radius: 0; background: currentColor; }
 
 .tape-input {
   appearance: none;
@@ -164,5 +158,24 @@ html:not([data-js]) [data-needs-js] { display: none; }
   touch-action: pan-y;
 }
 .tape-input:focus-visible { outline: none; }
-.tape-input::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 4.5rem; }
-.tape-input::-moz-range-thumb { width: 1.5rem; height: 4.5rem; border: 0; background: none; }
+.tape-input::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 100%; }
+.tape-input::-moz-range-thumb { width: 1.5rem; height: 100%; border: 0; background: none; }
+
+/* Docs text. */
+.prose > * + * { margin-top: 1.15rem; }
+.prose > :is(p, ul, ol) { max-width: 42em; }
+.prose h2 { margin-top: 3.25rem; font-size: 1.75rem; line-height: 1.1; }
+.prose h3 { margin-top: 2.25rem; }
+.prose :is(h2, h3) + * { margin-top: 0.75rem; }
+.prose :is(p, li, td) a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.prose :is(p, li, td, th, h2, h3) code { font: 0.9em var(--font-mono); letter-spacing: 0; overflow-wrap: anywhere; }
+.prose > ul { padding-left: 1.25rem; list-style: square; }
+.prose > ol { padding-left: 1.5rem; list-style: decimal; }
+.prose li + li { margin-top: 0.4rem; }
+.prose table { width: 100%; min-width: 34rem; border-collapse: collapse; text-align: left; }
+.prose th { padding: 0.5rem 1rem 0.5rem 0; border-bottom: 3px solid var(--ink); }
+.prose td { padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+/* The React quick start uses plain elements, as a reader's page would. */
+.react-example input { width: 100%; height: 2.75rem; margin-top: 1rem; accent-color: var(--box); }
+.react-example button { min-height: 2.75rem; margin-top: 0.5rem; padding-inline: 1rem; background: var(--box); color: var(--box-ink); font-weight: 600; }

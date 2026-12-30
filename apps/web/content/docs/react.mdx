@@ -1,0 +1,86 @@
+The React package draws the same scenes with components. React renders the first frame, and the engine draws the rest without re-rendering your components.
+
+## A first component
+
+<ExampleFile name="quick-start.tsx" />
+
+Running from that file:
+
+<ReactQuickStart />
+
+## Where to keep the log and scene
+
+`usePlayer` makes a new player when `log` or `scene` changes. Keep both outside the component, or in state. If you create them during a render, every render makes a new player.
+
+```tsx
+import { createLog, createScene, type SavedLog } from "@flowmotion/core";
+import { Flow, FlowLabel, FlowNode, FlowTimeline, usePlayer } from "@flowmotion/react";
+import { useState } from "react";
+
+const scene = createScene({
+  nodes: ["worker"],
+  on: { "job.started": (event, s) => s.state("worker", "busy") },
+});
+
+export function SavedRun({ saved }: { saved: SavedLog }) {
+  const [log] = useState(() => createLog(saved));
+  const player = usePlayer({ log, scene });
+  return (
+    <Flow player={player}>
+      <FlowNode node="worker">
+        Worker <FlowLabel />
+      </FlowNode>
+      <FlowTimeline player={player} />
+    </Flow>
+  );
+}
+```
+
+`usePlayer` reads `pace`, `rate`, `startAt`, `onLate` and `clock` when it makes the player. Changing them later has no effect until the log or scene changes.
+
+## Your own controls
+
+`usePlayerValue` reads one thing from a player and re-renders when that thing changes. Return a string, a number or a boolean. A new object each time would never settle.
+
+```tsx
+import type { Player } from "@flowmotion/core";
+import { usePlayerValue } from "@flowmotion/react";
+
+export function PlayButton({ player }: { player: Player }) {
+  const status = usePlayerValue(player, (p) => p.state.status);
+  return (
+    <button onClick={() => (status === "playing" ? player.pause() : player.play())}>
+      {status === "playing" ? "Pause" : "Play"}
+    </button>
+  );
+}
+```
+
+Reading `p.state.time` works too, but it re-renders on every frame.
+
+## Server rendering
+
+The first frame is real HTML with its states, labels and styles, so readers see it before JavaScript loads. Use `startAt` to choose a moment worth seeing.
+
+The components need the browser after that, so in Next.js put `"use client"` at the top of your file.
+
+## Changing the nodes
+
+`Flow` finds its nodes and links once. If you add or remove some, give `Flow` a new `key`:
+
+```tsx
+import type { Player } from "@flowmotion/core";
+import { Flow, FlowLabel, FlowNode } from "@flowmotion/react";
+
+export function Workers({ player, ids }: { player: Player; ids: string[] }) {
+  return (
+    <Flow key={ids.join()} player={player}>
+      {ids.map((id) => (
+        <FlowNode key={id} node={id}>
+          {id} <FlowLabel />
+        </FlowNode>
+      ))}
+    </Flow>
+  );
+}
+```

@@ -9,20 +9,19 @@ export const site = {
   published: false as boolean,
 } as const;
 
-export type NavItem = { label: string; href: string; ready: boolean };
+export type NavItem = { label: string; href: string };
 
-/** Items with `ready: false` render as plain text, so nothing links to a missing page. */
 export const nav: readonly NavItem[] = [
-  { label: "Docs", href: "/docs", ready: false },
-  { label: "Examples", href: "/examples", ready: false },
-  { label: "Playground", href: "/playground", ready: false },
-  { label: "Compare", href: "/compare", ready: true },
-  { label: "GitHub", href: site.repo, ready: true },
+  { label: "Docs", href: "/docs" },
+  { label: "Examples", href: "/examples" },
+  { label: "Playground", href: "/playground" },
+  { label: "Compare", href: "/compare" },
+  { label: "GitHub", href: site.repo },
 ];
 
 export const footerNav: readonly NavItem[] = [
   ...nav,
-  { label: "Easing and springs", href: "/easing", ready: false },
-  { label: "Benchmarks", href: "/benchmarks", ready: true },
-  { label: "Changelog", href: "/changelog", ready: false },
+  { label: "Easing and springs", href: "/easing" },
+  { label: "Benchmarks", href: "/benchmarks" },
+  { label: "Changelog", href: "/changelog" },
 ];

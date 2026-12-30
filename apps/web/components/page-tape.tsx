@@ -28,7 +28,7 @@ export function PageTape({ sections, children }: { sections: readonly Section[];
   return (
     <div className="relative">
       <div aria-hidden="true" className="absolute inset-y-0 left-0 w-3 bg-tape lg:hidden" />
-      <div className="shell grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
+      <div className="shell grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-label="On this page" className="hidden bg-tape text-tape-ink lg:block">
           <ol className="sticky top-0 py-10">
             {sections.map(({ id, label }) => (
@@ -48,7 +48,7 @@ export function PageTape({ sections, children }: { sections: readonly Section[];
             ))}
           </ol>
         </nav>
-        <div className="max-md:pl-4">{children}</div>
+        <div className="min-w-0 max-md:pl-4">{children}</div>
       </div>
     </div>
   );

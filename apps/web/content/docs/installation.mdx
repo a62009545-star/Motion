@@ -1,0 +1,50 @@
+FlowMotion isn't on npm yet. These commands will work once it is published. Until then, you can [try it in the playground](/playground) or [use it from source](#use-it-from-source).
+
+<Tabs labels={["TypeScript", "React"]}>
+
+```bash
+npm install @flowmotion/core
+```
+
+```bash
+npm install @flowmotion/core @flowmotion/react
+```
+
+</Tabs>
+
+## What you need
+
+- A browser from the last few years. The packages are published as modern JavaScript modules and aren't compiled for older browsers.
+- For the React package, React 18.2 or later.
+- TypeScript is optional. Types are included.
+
+`@flowmotion/core` has no dependencies.
+
+## Two entry points
+
+| Import from | Use it for |
+| --- | --- |
+| `@flowmotion/core` | Logs, scenes, players, springs and easing. It doesn't touch the page, so it also runs on a server. |
+| `@flowmotion/core/dom` | `mount`, which draws a player onto your HTML. |
+
+## Use it from source
+
+You need Node 22.18 or later, and pnpm.
+
+```bash
+git clone https://github.com/a62009545-star/Motion.git flowmotion
+cd flowmotion
+pnpm install
+pnpm build:packages
+```
+
+Then make an installable file and add it to your own project:
+
+```bash
+cd packages/core
+pnpm pack
+```
+
+## Styles
+
+FlowMotion doesn't ship any CSS. It sets attributes and variables, and you decide how they look. The examples here all share [one short stylesheet](https://github.com/a62009545-star/Motion/blob/HEAD/apps/web/examples/examples.css) that you can copy from.

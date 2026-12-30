@@ -3,6 +3,8 @@ export type Run = {
   date: string;
   device: string;
   browser: string;
+  /** What a reader needs to know to read the numbers fairly. */
+  notes: string;
   versions: Record<string, string>;
   /** Median per test id, per library. null: the library can't do this test. */
   results: Record<string, Record<string, number | null>>;
@@ -11,10 +13,30 @@ export type Run = {
 export const libraries = ["FlowMotion", "GSAP", "Motion", "Anime.js", "React Spring"] as const;
 
 export const tests = [
-  { id: "size", name: "Download size", unit: "kB, gzip", method: "Bundle one script that moves one element, then compress it." },
-  { id: "start", name: "Start 1,000 elements", unit: "ms", method: "Time from the call to the first painted frame." },
-  { id: "frame", name: "Run 1,000 elements", unit: "ms per frame", method: "Script time per frame over a five-second run." },
-  { id: "seek", name: "Jump in a long sequence", unit: "ms", method: "Move to 100 set times in a sequence of 1,000 steps." },
+  {
+    id: "size",
+    name: "Download size",
+    unit: "kB, gzip",
+    method: "One script that moves one element, bundled, minified and compressed. React itself isn't counted for React Spring.",
+  },
+  {
+    id: "start",
+    name: "Start 1,000 elements",
+    unit: "ms",
+    method: "Time from the call to the first painted frame.",
+  },
+  {
+    id: "frame",
+    name: "Run 1,000 elements",
+    unit: "ms per frame",
+    method: "Script time per frame, over one second of a five-second move. Style, layout and paint aren't counted.",
+  },
+  {
+    id: "seek",
+    name: "Jump in a long sequence",
+    unit: "ms per jump",
+    method: "Script time for a jump to one of 100 set times, in a sequence of 1,000 steps on 1,000 elements.",
+  },
 ] as const;
 
 export const runs: readonly Run[] = [];

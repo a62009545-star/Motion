@@ -187,8 +187,10 @@ export function FlowTimeline({ player, describe = eventType, onInput, step = 10,
       defaultValue={first.time}
       aria-valuetext={first.text}
       onInput={(event) => {
+        // Read it first: pausing redraws this input at the player's old time.
+        const time = Number(event.currentTarget.value);
         player.pause();
-        player.seek(Number(event.currentTarget.value));
+        player.seek(time);
         onInput?.(event);
       }}
     />

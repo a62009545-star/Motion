@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { libraries, rows } from "../lib/compare.ts";
 
 const facts = rows.flatMap((row) =>
@@ -7,7 +8,10 @@ const facts = rows.flatMap((row) =>
   }),
 );
 const texts = new Map<string, Promise<string>>();
+const ours = "https://github.com/a62009545-star/Motion/blob/HEAD/";
 const load = (url: string) => {
+  // Our own files are checked as they are here, not as they were last pushed.
+  if (url.startsWith(ours)) return readFile(new URL(`../../../${url.slice(ours.length)}`, import.meta.url), "utf8");
   let text = texts.get(url);
   if (!text) {
     text = fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))));

@@ -1,0 +1,56 @@
+You'll draw one request going from a client to an API and back, then rewind it.
+
+## Write the log and the scene
+
+The log holds what happened. The scene says what each event looks like.
+
+<Tabs labels={["TypeScript", "React"]}>
+
+<ExampleFile name="quick-start.ts" part={0} />
+
+<ExampleFile name="quick-start.tsx" />
+
+</Tabs>
+
+If you chose React, that file is the whole example, and the next two steps are already in it.
+
+## Add the markup
+
+Use any HTML you like. The `data-flow-` attributes tell FlowMotion which element is which.
+
+<ExampleFile name="quick-start.html" />
+
+A link needs a CSS `position`, such as `relative`, because packets are placed inside it. Give packets a size and a colour too:
+
+```css
+[data-flow-link] {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: black;
+}
+[data-flow-packet] {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  background: orangered;
+}
+```
+
+## Play it
+
+Make a player, draw it, and push some events.
+
+<ExampleFile name="quick-start.ts" part={1} />
+
+`goLive()` follows events as they arrive. This is the React version, running from the file above. Send a request, then drag the slider back:
+
+<ReactQuickStart />
+
+## Rewind it
+
+The same player can go to any moment. Call `player.seek(500)` to see the picture half a second in, and `player.play()` to continue from there. New events are still recorded while you look back.
+
+Next, read [Concepts](/docs/concepts) to see why this works.

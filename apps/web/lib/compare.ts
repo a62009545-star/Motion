@@ -17,7 +17,11 @@ const files = {
   springShared: `${npm}/@react-spring/shared@10.1.2/dist/react-spring_shared.modern.d.mts`,
 } as const;
 
+/** Files in this repository, so FlowMotion's own claims can be checked the same way. */
+const ours = "https://github.com/a62009545-star/Motion/blob/HEAD/packages";
+
 export const libraries = [
+  { key: "flowmotion", name: "FlowMotion", version: "Not published yet" },
   { key: "gsap", name: "GSAP", version: "3.15.1" },
   { key: "motion", name: "Motion", version: "15.0.3" },
   { key: "anime", name: "Anime.js", version: "5.1.0" },
@@ -34,6 +38,7 @@ const fact = (text: string, source: string, proof: string): Fact => ({ text, sou
 export const rows: readonly Row[] = [
   {
     topic: "Licence",
+    flowmotion: fact("MIT", `${ours}/core/package.json`, '"license": "MIT"'),
     gsap: fact("GSAP standard licence, free for commercial use", `${files.gsap}/README.md`, "FREE, even for commercial use"),
     motion: fact("MIT", `${files.motion}/package.json`, '"license": "MIT"'),
     anime: fact("MIT", `${files.anime}/package.json`, '"license": "MIT"'),
@@ -41,6 +46,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Works with",
+    flowmotion: fact("JavaScript, with a React package", `${ours}/react/package.json`, '"react": "^18.2.0 || ^19.0.0"'),
     gsap: fact("Any framework, with a React hook package", `${files.gsap}/README.md`, "useGSAP()"),
     motion: fact("JavaScript, React and Vue", `${files.motion}/README.md`, "First-class React, JavaScript, and Vue packages"),
     anime: fact("JavaScript, and accepts React refs", `${files.anime}/dist/modules/types/index.d.ts`, "export type ReactRef"),
@@ -48,6 +54,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Pause and resume",
+    flowmotion: fact("Yes", `${ours}/core/src/player.ts`, "pause(): void"),
     gsap: fact("Yes", `${files.gsap}/types/animation.d.ts`, "resume(from?"),
     motion: fact("Yes", files.motionDom, "pause: () => void"),
     anime: fact("Yes", `${files.anime}/dist/modules/timer/timer.d.ts`, "resume(): this"),
@@ -55,6 +62,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Jump to a time",
+    flowmotion: fact("Yes, seek()", `${ours}/core/src/player.ts`, "seek(time: number): void"),
     gsap: fact("Yes, seek()", `${files.gsap}/types/animation.d.ts`, "seek(time:"),
     motion: fact("Yes, set time", files.motionDom, "The current time of the animation, in seconds"),
     anime: fact("Yes, seek()", `${files.anime}/dist/modules/timer/timer.d.ts`, "seek(time: number"),
@@ -62,6 +70,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Sequences",
+    flowmotion: fact("createSequence", `${ours}/core/src/sequence.ts`, "export function createSequence("),
     gsap: fact("Timelines", `${files.gsap}/types/gsap-core.d.ts`, "function timeline("),
     motion: fact("Sequence arrays", `${files.framer}/dom.d.ts`, "AnimationSequence"),
     anime: fact("Timelines", `${files.anime}/dist/modules/timeline/timeline.d.ts`, "class Timeline extends Timer"),
@@ -69,6 +78,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Springs",
+    flowmotion: fact("Yes", `${ours}/core/src/spring.ts`, "export function spring("),
     gsap: null,
     motion: fact("Yes", `${files.motion}/README.md`, "Gestures, springs, layout transitions"),
     anime: fact("Yes", `${files.anime}/dist/modules/easings/spring/index.d.ts`, "export function spring("),
@@ -76,6 +86,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Stagger",
+    flowmotion: fact("Yes", `${ours}/core/src/sequence.ts`, "export function stagger("),
     gsap: fact("Yes", `${files.gsap}/types/gsap-core.d.ts`, "stagger?: NumberValue"),
     motion: fact("Yes", files.motionDom, "declare function stagger("),
     anime: fact("Yes", `${files.anime}/dist/modules/utils/stagger.d.ts`, "export function stagger("),
@@ -83,6 +94,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Scroll-linked",
+    flowmotion: null,
     gsap: fact("ScrollTrigger", `${files.gsap}/types/scroll-trigger.d.ts`, "declare class ScrollTrigger"),
     motion: fact("Yes", `${files.motion}/README.md`, "scroll-linked effects"),
     anime: fact("onScroll", `${files.anime}/dist/modules/events/scroll.d.ts`, "export const onScroll"),
@@ -90,6 +102,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Layout transitions",
+    flowmotion: null,
     gsap: fact("Flip plugin", `${files.gsap}/README.md`, "FLIP</a> animations"),
     motion: fact("Yes", `${files.motion}/README.md`, "layout transitions"),
     anime: fact("createLayout", `${files.anime}/dist/modules/layout/layout.d.ts`, "export function createLayout("),
@@ -97,6 +110,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Drag",
+    flowmotion: null,
     gsap: fact("Draggable plugin", `${files.gsap}/README.md`, 'import Draggable from "gsap/Draggable"'),
     motion: fact("Yes", files.motionDom, 'MotionNodeOptions["drag"]'),
     anime: fact("Draggable", `${files.anime}/dist/modules/draggable/draggable.d.ts`, "export class Draggable"),
@@ -104,6 +118,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "SVG shape morphing",
+    flowmotion: null,
     gsap: fact("MorphSVG plugin", `${files.gsap}/README.md`, "MorphSVGPlugin"),
     motion: null,
     anime: fact("morphTo", `${files.anime}/dist/modules/svg/morphto.d.ts`, "morphTo"),
@@ -111,6 +126,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Text splitting",
+    flowmotion: null,
     gsap: fact("SplitText plugin", `${files.gsap}/types/split-text.d.ts`, "declare class SplitText"),
     motion: null,
     anime: fact("Yes", `${files.anime}/dist/modules/text/split.d.ts`, "export class TextSplitter"),
@@ -118,6 +134,7 @@ export const rows: readonly Row[] = [
   },
   {
     topic: "Reduced motion",
+    flowmotion: fact("Followed automatically", `${ours}/core/src/dom.ts`, "prefers-reduced-motion: reduce"),
     gsap: fact("Through matchMedia()", `${files.gsap}/README.md`, "accessibility-friendly"),
     motion: fact("useReducedMotion", `${files.framer}/index.d.ts`, "declare function useReducedMotion("),
     anime: fact("Through scope media queries", `${files.anime}/dist/modules/types/index.d.ts`, "mediaQueries?:"),

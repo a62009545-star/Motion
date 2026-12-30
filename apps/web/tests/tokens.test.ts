@@ -29,6 +29,7 @@ const pairs = [
   ["tape-ink", "tape"],
   ["tape-ink", "stripe"],
   ["box-ink", "box"],
+  ["stage-ink", "stage"],
 ] as const;
 
 describe("text tokens meet WCAG AA", () => {
