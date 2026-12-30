@@ -1,6 +1,6 @@
 # FlowMotion engine plan
 
-Status: steps 1 to 3 of the build order are done, in `packages/core`. The rest is planned.
+Status: the build order is done, in `packages/core` and `packages/react`. This is the plan as approved; the package READMEs and the site's docs describe the API as built.
 
 ## The main idea
 

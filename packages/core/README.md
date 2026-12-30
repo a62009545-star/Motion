@@ -21,7 +21,7 @@ const scene = createScene({
 });
 
 const player = createPlayer({ log, scene, pace: { min: 400, max: 2000 } });
-mount(player, document.querySelector("#flow")!);
+mount(player, document.querySelector("#flow"));
 
 player.goLive();
 log.push({ type: "request.sent" });
@@ -44,6 +44,6 @@ You style the nodes, links and `[data-flow-packet]` elements yourself.
 - In live mode, a burst of events closer together than `pace.min` makes the picture fall behind. `goLive()` jumps to the newest event.
 - An event that arrives out of order is put where it belongs, so the picture after it can change. `onLate` tells you when that happens.
 
-## Not built yet
+## Without a log
 
-React package, hand-written sequences and stagger helpers.
+`createSequence` takes steps you write by hand and gives you the same player, and `stagger` works out delays for a group.

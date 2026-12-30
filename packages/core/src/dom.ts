@@ -11,7 +11,12 @@ export type MountOptions = {
   pauseOffscreen?: boolean;
 };
 
-const transforms = ["x", "y", "scale", "rotate"] as const;
+const transforms = [
+  ["x", "px"],
+  ["y", "px"],
+  ["rotate", "deg"],
+  ["scale", ""],
+] as const;
 
 /**
  * Draws a player onto existing markup:
@@ -23,14 +28,15 @@ const transforms = ["x", "y", "scale", "rotate"] as const;
  *
  * Packets are `data-flow-packet` elements that you style. Returns a function that undoes it all.
  */
-export function mount<E extends EventMap>(player: Player<E>, root: Element, options: MountOptions = {}): () => void {
+export function mount<E extends EventMap>(player: Player<E>, root: Element | null, options: MountOptions = {}): () => void {
+  if (!root) throw new TypeError("mount needs an element, but got null. Check the selector, and that the element exists by now.");
   const { labels = {}, reducedMotion = "auto", pauseOffscreen = true } = options;
   const undo: (() => void)[] = [];
 
-  const nodes = new Map<string, { element: HTMLElement | SVGElement; label: Element | null }[]>();
+  const nodes = new Map<string, { element: HTMLElement | SVGElement; label: Element | null; drawn: Record<string, string> }[]>();
   for (const element of root.querySelectorAll<HTMLElement | SVGElement>("[data-flow-node]")) {
     const id = element.dataset.flowNode!;
-    nodes.set(id, [...(nodes.get(id) ?? []), { element, label: element.querySelector("[data-flow-label]") }]);
+    nodes.set(id, [...(nodes.get(id) ?? []), { element, label: element.querySelector("[data-flow-label]"), drawn: {} }]);
   }
 
   const links = new Map<string, { element: HTMLElement; vertical: boolean; reversed: boolean }>();
@@ -49,11 +55,17 @@ export function mount<E extends EventMap>(player: Player<E>, root: Element, opti
     for (const [id, targets] of nodes) {
       const node = frame.nodes[id];
       if (!node) continue;
-      for (const { element, label } of targets) {
+      const styles = nodeStyles(node);
+      for (const { element, label, drawn } of targets) {
         if (element.dataset.state !== node.state) element.dataset.state = node.state;
         const text = labels[node.state] ?? node.state;
         if (label && label.textContent !== text) label.textContent = text;
-        applyValues(element, node);
+        for (const name in styles) {
+          const value = styles[name]!;
+          if (drawn[name] === value) continue;
+          drawn[name] = value;
+          element.style.setProperty(name, value);
+        }
       }
     }
 
@@ -125,19 +137,18 @@ export function mount<E extends EventMap>(player: Player<E>, root: Element, opti
   };
 }
 
-function applyValues(element: HTMLElement | SVGElement, { values }: NodeFrame): void {
-  let transform = "";
-  for (const name of transforms) {
+/** The styles for a node's values: a transform, opacity, and a `--name` variable for anything else. */
+export function nodeStyles({ values }: NodeFrame): Record<string, string> {
+  const styles: Record<string, string> = {};
+  const transform: string[] = [];
+  for (const [name, unit] of transforms) {
     const value = values[name];
-    if (value === undefined) continue;
-    if (name === "x") transform += `translateX(${value}px) `;
-    else if (name === "y") transform += `translateY(${value}px) `;
-    else if (name === "scale") transform += `scale(${value}) `;
-    else transform += `rotate(${value}deg) `;
+    if (value !== undefined) transform.push(`${name === "x" || name === "y" ? `translate${name.toUpperCase()}` : name}(${value}${unit})`);
   }
-  if (transform) element.style.transform = transform.trimEnd();
+  if (transform.length > 0) styles.transform = transform.join(" ");
   for (const [name, value] of Object.entries(values)) {
-    if (name === "opacity") element.style.opacity = String(value);
-    else if (!(transforms as readonly string[]).includes(name)) element.style.setProperty(`--${name}`, String(value));
+    if (name === "opacity") styles.opacity = String(value);
+    else if (!transforms.some(([key]) => key === name)) styles[`--${name}`] = String(value);
   }
+  return styles;
 }

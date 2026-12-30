@@ -3,6 +3,8 @@
 An animation engine that turns live events into motion you can pause, rewind and replay.
 
 - `packages/core`: the engine
+- `packages/react`: components and hooks
+- `benchmarks`: speed and size tests against other libraries
 - `apps/web`: the website
 - `docs/engine-plan.md`: what is planned, and in what order
 

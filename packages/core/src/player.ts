@@ -25,6 +25,8 @@ export type PlayerOptions<E extends EventMap = EventMap> = {
   scene: Scene<E>;
   pace?: Pace;
   rate?: number;
+  /** Where to begin, in milliseconds. Default 0. */
+  startAt?: number;
   /** Called when an event arrives out of order, because the picture after it may have changed. */
   onLate?: (event: FlowEvent<E>) => void;
   clock?: Clock;
@@ -74,7 +76,7 @@ export function createPlayer<E extends EventMap = EventMap>(options: PlayerOptio
   const suspensions = new Set<symbol>();
 
   let recording = new Recording(scene, limits, log.events);
-  let time = 0;
+  let time = Math.min(Math.max(options.startAt ?? 0, 0), recording.duration);
   let playing = false;
   let live = false;
   let rate = checkRate(options.rate ?? 1);

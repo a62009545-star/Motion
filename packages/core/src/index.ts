@@ -23,5 +23,6 @@ export {
   type SceneActions,
   type SceneHandlers,
 } from "./scene.ts";
+export { createSequence, stagger, type SequenceEvents, type Step } from "./sequence.ts";
 export { spring, type Motion, type Spring, type SpringOptions } from "./spring.ts";
 export type { Transition } from "./track.ts";
