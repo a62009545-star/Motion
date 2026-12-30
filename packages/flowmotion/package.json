@@ -1,0 +1,33 @@
+{
+  "name": "flowmotion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Animate anything on a web page with one line of code.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "demo": "esbuild demo/demo.ts --bundle --minify --outfile=demo/out/demo.js && cp demo/index.html demo/demo.css ../../apps/web/app/fonts/*.woff2 demo/out/"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "happy-dom": "^21.0.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -2,7 +2,8 @@
 
 An animation engine that turns live events into motion you can pause, rewind and replay.
 
-- `packages/core`: the engine
+- `packages/flowmotion`: the simple animation library, now the main project
+- `packages/core`: the earlier event replay engine
 - `packages/react`: components and hooks
 - `benchmarks`: speed and size tests against other libraries
 - `apps/web`: the website

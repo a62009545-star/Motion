@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlowMotion: move anything with one line</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="First version of FlowMotion, a simple animation library. Try five effects on the headline, change speed and spring, and see the one line of code for each. Also shows lists, hover, step-by-step sequences and scroll.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="field">
+  <p class="name">FlowMotion</p>
+  <h1 id="headline"><span>Move</span> <span>anything</span> <span>with</span> <span>one</span> <span>line</span></h1>
+  <p class="lead">Pick an effect. The headline is the demo, and the line below it is all the code you need.</p>
+  <div class="effects" role="group" aria-label="Effects">
+    <button data-effect="fadeIn">Fade</button>
+    <button data-effect="slideIn" aria-pressed="true">Slide</button>
+    <button data-effect="popIn">Pop</button>
+    <button data-effect="blurIn">Blur</button>
+    <button data-effect="shake">Shake</button>
+  </div>
+  <pre id="headline-code" tabindex="0"></pre>
+  <div class="knobs">
+    <label>Speed <output id="speed-text"></output><input id="speed" type="range" min="200" max="1600" step="100" value="600"></label>
+    <label>One after another <output id="gap-text"></output><input id="gap" type="range" min="0" max="240" step="20" value="80"></label>
+    <label class="check"><input id="spring" type="checkbox"> Springy</label>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div>
+      <h2>Lists that arrive in order</h2>
+      <p>Choose where the line starts.</p>
+      <div class="buttons" role="group" aria-label="Start from">
+        <button data-from="start">Top</button><button data-from="center">Middle</button><button data-from="end">Bottom</button>
+      </div>
+    </div>
+    <div>
+      <ul id="list"><li>Inbox</li><li>Starred</li><li>Drafts</li><li>Sent</li><li>Archive</li></ul>
+      <pre id="list-code" tabindex="0"></pre>
+    </div>
+  </section>
+
+  <section>
+    <div>
+      <h2>Things that react to you</h2>
+      <p>Point at them, or move to them with the Tab key. On a phone, tap.</p>
+    </div>
+    <div>
+      <div class="things"><button class="thing">Lift</button><button class="thing">Grow</button><button class="thing">Tilt</button></div>
+      <pre tabindex="0">hover(".lift", { y: -14 });
+hover(".grow", { scale: 1.15 });
+hover(".tilt", { rotate: -6, backgroundColor: "#ff5a1f" });</pre>
+    </div>
+  </section>
+
+  <section>
+    <div>
+      <h2>Steps you can rewind</h2>
+      <p>Join several moves into one, then play it, reverse it or drag to any moment.</p>
+      <div class="buttons"><button id="play">Play</button><button id="reverse">Reverse</button></div>
+    </div>
+    <div>
+      <div class="scene"><div id="card"><i id="tick" aria-hidden="true"></i><p id="paid">Payment received</p><p id="sum">Thanks, your order is on its way.</p></div></div>
+      <label class="tape"><span>Drag to any moment</span><input id="scrub" type="range" min="0" step="1" value="0"></label>
+      <pre tabindex="0">timeline()
+  .add("#card", { y: [80, 0], opacity: [0, 1] })
+  .add("#tick", { scale: [0, 1], rotate: [-90, 0] }, { spring: true })
+  .add("#paid", { x: [-30, 0], opacity: [0, 1] }, { gap: -400 })
+  .add("#sum", { opacity: [0, 1] });</pre>
+    </div>
+  </section>
+
+  <section class="last">
+    <h2 id="seen">You scrolled to this</h2>
+    <pre tabindex="0">inView("#seen", (element) => blurIn(element, { duration: 1100 }));</pre>
+  </section>
+</main>
+<script src="demo.js"></script>
+</body>
+</html>
