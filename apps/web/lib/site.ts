@@ -4,8 +4,9 @@ export const site = {
     "An open-source TypeScript animation engine that turns live events into motion you can pause, rewind and replay.",
   repo: "https://github.com/a62009545-star/Motion",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  /** Unconfirmed: the package isn't published yet. Check against packages/core before launch. */
   install: "npm install @flowmotion/core",
+  /** Set to true once the package is on npm. */
+  published: false as boolean,
 } as const;
 
 export type NavItem = { label: string; href: string; ready: boolean };

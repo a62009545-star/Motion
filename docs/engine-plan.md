@@ -1,6 +1,6 @@
 # FlowMotion engine plan
 
-Status: proposal. Nothing here is built. API names may change during review.
+Status: steps 1 to 3 of the build order are done, in `packages/core`. The rest is planned.
 
 ## The main idea
 
@@ -112,8 +112,8 @@ After step 6 the rest of the site can be built: home page demos, docs, examples,
 - **Very long logs.** A late event recalculates everything after it. If that is slow in practice, work will be saved in chunks.
 - **Pace can surprise people.** Screen time differs from real time, so the timeline must show the original timestamps.
 
-## Decisions needed
+## Decisions
 
-1. **Licence.** Proposed: MIT.
-2. **Package names.** Proposed: `@flowmotion/core` and `@flowmotion/react`. Neither exists on npm on 30 December 2026, but the `flowmotion` scope still has to be registered by the owner.
-3. **Scope of version 0.1.** Proposed: as listed above.
+- **Licence:** MIT.
+- **Package names:** `@flowmotion/core` and `@flowmotion/react`. The owner still has to register the `flowmotion` scope on npm.
+- **Scope of version 0.1:** as listed above.
